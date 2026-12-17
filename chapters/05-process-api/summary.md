@@ -1,0 +1,262 @@
+这是 OSTEP（《Operating Systems: Three Easy Pieces》）的第 5 章：
+
+# Chapter 5 — Interlude: Process API（进程 API）
+
+上一章讲的是**什么是进程**，这一章讲的是**如何通过 C 语言创建、执行和管理进程**。
+
+这一章开始涉及真正的 Linux C Programming，也是学习 Linux 系统编程非常重要的一章。
+
+三个最核心的函数：
+
+- `fork()`：创建子进程。
+- `wait()`：等待子进程结束。
+- `exec()`：将当前进程中的程序替换为另一个程序。
+
+## 一、章节目录
+
+原文共 15 页，包含 7 个正文小节以及课后编程练习。
+
+| 小节 | 内容 | PDF 页码 | 重要程度 |
+|--------|--------|--------|--------|
+| 5.1 | `fork()` 系统调用 | 1–4 | ★★★★★ |
+| 5.2 | `wait()` 系统调用 | 4 | ★★★★★ |
+| 5.3 | `exec()` 系统调用 | 4–6 | ★★★★★ |
+| 5.4 | 为什么这样设计 API | 6–8 | ★★★★★ |
+| 5.5 | 进程控制与用户权限 | 8–9 | ★★★★ |
+| 5.6 | 常用 Linux 工具 | 9–10 | ★★★★ |
+| 5.7 | 总结 | 10 | ★★★ |
+
+## 二、核心内容讲解
+
+### 5.1 fork()：创建子进程
+
+```c
+#include <stdio.h>
+#include <unistd.h>
+
+int main() {
+    int rc = fork();
+
+    if (rc < 0) {
+        printf("Failed\n");
+    } else if (rc == 0) {
+        printf("Child\n");
+    } else {
+        printf("Parent\n");
+    }
+
+    return 0;
+}
+```
+
+`fork()` 最特殊的地方在于：**调用一次，成功时返回两次。**
+
+![fork() 后父进程得到子进程 PID，子进程得到 0](images/fork.svg)
+
+| 返回值 | 含义 |
+|--------|--------|
+| `rc < 0` | 创建失败 |
+| `rc == 0` | 当前是子进程 |
+| `rc > 0` | 当前是父进程 |
+
+需要理解：
+
+- 子进程不会从 `main()` 重新执行。
+- 父子进程拥有各自独立的地址空间。
+- 父子进程谁先运行，由 Scheduler 决定。
+
+### 5.2 wait()：等待子进程
+
+```c
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main() {
+    int rc = fork();
+
+    if (rc == 0) {
+        printf("Child\n");
+    } else if (rc > 0) {
+        wait(NULL);
+        printf("Parent\n");
+    }
+
+    return 0;
+}
+```
+
+![父进程等待子进程退出后继续执行](images/wait.svg)
+
+输出：
+
+```text
+Child
+Parent
+```
+
+`wait()` 使父进程等待子进程结束，并回收子进程的退出状态等信息。
+
+### 5.3 exec()：执行另一个程序
+
+```c
+#include <unistd.h>
+#include <stdio.h>
+
+int main() {
+    char *args[] = {"ls", "-l", NULL};
+
+    execvp(args[0], args);
+
+    perror("execvp failed");
+    return 1;
+}
+```
+
+![exec() 替换程序映像，进程 PID 保持不变](images/exec.svg)
+
+注意：
+
+- `exec()` 不创建新进程。
+- PID 保持不变。
+- 原程序的代码、数据、堆、栈被新的程序映像替换。
+- 成功执行的 `exec()` 不会返回。
+
+### 5.4 为什么 fork() 和 exec() 要分开？
+
+这是理解 Linux Shell 的关键。
+
+假设你在终端输入：
+
+```bash
+ls -l
+```
+
+Shell 的基本工作过程如下：
+
+![Shell 启动前台命令，父进程等待，子进程执行 ls](images/shell.svg)
+
+分开设计的好处是，可以在 `fork()` 和 `exec()` 之间修改子进程的运行环境。
+
+例如实现：
+
+```bash
+ls -l > output.txt
+```
+
+或者：
+
+```bash
+ls -l | wc -l
+```
+
+这就引出了两个重要概念：
+
+**Redirection（重定向）**：将输出发送到文件，而不是屏幕。
+
+**Pipe（管道）**：将一个进程的输出作为另一个进程的输入。
+
+![ls 的标准输出经内核管道送入 wc 的标准输入](images/pipe.svg)
+
+这里还会接触 File Descriptor（文件描述符）。
+
+| fd | 名称 | 默认用途 |
+|--------|--------|--------|
+| 0 | stdin | 标准输入 |
+| 1 | stdout | 标准输出 |
+| 2 | stderr | 标准错误输出 |
+
+### 5.5 Process Control and Users
+
+介绍如何控制进程，以及 Linux 的用户权限。
+
+| 操作 | 作用 |
+|--------|--------|
+| `kill()` | 向进程发送信号 |
+| `signal()` | 设置进程的信号处理方式 |
+| `Ctrl+C` | 发送 SIGINT |
+| `Ctrl+Z` | 发送 SIGTSTP |
+| `fg` | 将任务恢复到前台 |
+| `root` | 超级用户 |
+
+注意 `kill()` 不一定意味着终止进程，它本质上是发送信号。
+
+### 5.6 Useful Tools
+
+介绍常见的 Linux 进程管理命令。
+
+| 命令 | 用途 |
+|--------|--------|
+| `ps` | 查看进程 |
+| `top` | 实时查看进程及资源占用 |
+| `kill` | 发送信号 |
+| `killall` | 按名称向进程发送信号 |
+| `man` | 查看使用手册 |
+
+例如：
+
+```bash
+man 2 fork
+man 2 wait
+man 2 execve
+man 2 open
+man 2 pipe
+```
+
+`man 2` 指的是 Linux 手册中的系统调用部分。
+
+## 三、本章学习检查清单
+
+### Chapter 5 掌握进度
+
+- [ ] 理解 fork() 的三个返回值
+- [ ] 理解父子进程的执行顺序
+- [ ] 理解父子进程的独立地址空间
+- [ ] 能够使用 wait() 和 waitpid()
+- [ ] 能够使用 execvp()
+- [ ] 理解 Shell 如何执行命令
+- [ ] 理解文件描述符 fd
+- [ ] 理解输出重定向 >
+- [ ] 理解管道 |
+- [ ] 理解 Signal 和进程控制
+- [ ] 能够使用 man 查询系统调用
+
+## 四、这一章需要掌握哪些 C 语言函数？
+
+| 函数 | 重要程度 |
+|--------|--------|
+| `fork()` | ★★★★★ |
+| `execvp()` | ★★★★★ |
+| `wait()` | ★★★★★ |
+| `waitpid()` | ★★★★★ |
+| `open()` | ★★★★★ |
+| `close()` | ★★★★★ |
+| `pipe()` | ★★★★★ |
+| `getpid()` | ★★★★ |
+| `kill()` | ★★★★ |
+| `exit()` | ★★★★ |
+| `strdup()` | ★★★ |
+
+## 五、与 COMS 4118 的关系
+
+你之前接触过的系统调用、Scheduler、文件描述符等知识，都可以从这里重新建立基础。
+
+但要注意两个层次的区别：
+
+| 本章学习内容 | COMS 4118 内核编程 |
+|--------|--------|
+| 使用系统调用 | 实现系统调用 |
+| User Space | Kernel Space |
+| 使用 `fork()` | 理解内核如何创建进程 |
+| 使用 `open()` | 理解内核如何管理文件 |
+| 使用进程 | 实现进程管理机制 |
+
+**建议学习时间：3–5 小时（估计）。**
+
+这一章的代码最好全部亲手编写、编译和运行，而不是仅仅阅读。它是从操作系统理论走向 Linux C 系统编程的第一步。
+
+下一章：[Chapter 6 — Limited Direct Execution（受限直接执行）](https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf)，将正式进入用户态、内核态、Trap、System Call、Context Switch 等核心机制。
+
+---
+
+[教材原文](https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf) · [返回目录](../../README.md)
