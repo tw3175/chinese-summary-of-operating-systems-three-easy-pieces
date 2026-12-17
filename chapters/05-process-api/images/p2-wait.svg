@@ -1,0 +1,25 @@
+<svg viewBox="0 0 340 280" width="510" height="420" color="#192f45" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title>父进程在 wait 处阻塞，子进程打印后休眠一秒再退出</title>
+<rect width="340" height="280" rx="8" fill="white"/>
+<text x="90" y="18" text-anchor="middle" font-size="14" font-weight="bold" fill="#3b82f6">Parent</text>
+<text x="250" y="18" text-anchor="middle" font-size="14" font-weight="bold" fill="#16a34a">Child</text>
+<rect x="30" y="34" width="120" height="30" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#3b82f6" />
+<text x="90" y="54" text-anchor="middle" font-size="12" fill="currentColor">fork()</text>
+<path d="M150 49 H250 V80 M90 64 V80" stroke="currentColor" fill="none" opacity=".5" />
+<rect x="30" y="80" width="120" height="32" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#3b82f6" />
+<text x="90" y="100" text-anchor="middle" font-size="12" fill="currentColor">wait(NULL)</text>
+<rect x="190" y="80" width="120" height="32" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a" />
+<text x="250" y="100" text-anchor="middle" font-size="12" fill="currentColor">打印 Child</text>
+<rect x="30" y="112" width="120" height="110" rx="4" fill="#888888" fill-opacity=".08" stroke="#888888" stroke-dasharray="4 3" />
+<text x="90" y="158" text-anchor="middle" font-size="13" fill="currentColor">Blocked</text>
+<text x="90" y="177" text-anchor="middle" font-size="12" fill="currentColor">阻塞等待</text>
+<path d="M250 112 V130" stroke="#16a34a" />
+<rect x="190" y="130" width="120" height="32" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a" />
+<text x="250" y="150" text-anchor="middle" font-size="12" fill="currentColor">sleep(1)</text>
+<path d="M250 162 V180" stroke="#16a34a" />
+<rect x="190" y="180" width="120" height="32" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a" />
+<text x="250" y="200" text-anchor="middle" font-size="12" fill="currentColor">子进程结束</text>
+<path d="M190 196 L150 222 M90 222 V237" stroke="currentColor" fill="none" stroke-dasharray="4 3" />
+<rect x="30" y="237" width="120" height="32" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#3b82f6" />
+<text x="90" y="257" text-anchor="middle" font-size="12" fill="currentColor">打印 Parent</text>
+</svg>

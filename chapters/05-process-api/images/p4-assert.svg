@@ -1,0 +1,19 @@
+<svg viewBox="0 0 340 205" width="510" height="307.5" color="#192f45" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title>wait 返回值非负则继续，断言失败时调用 abort</title>
+<rect width="340" height="205" rx="8" fill="white"/>
+<rect x="85" y="5" width="170" height="35" rx="5" stroke="#64748b" fill="#64748b" fill-opacity=".08" />
+<text x="170" y="27" font-size="13" text-anchor="middle" fill="currentColor">int wc = wait(NULL);</text>
+<path d="M170 40 V55" stroke="currentColor" />
+<path d="M170 55 L250 90 L170 125 L90 90 Z" stroke="#64748b" fill="#64748b" fill-opacity=".08" />
+<text x="170" y="95" text-anchor="middle" font-size="13" fill="currentColor">wc ≥ 0 ?</text>
+<path d="M90 90 H80 V153" stroke="#16a34a" fill="none" />
+<path d="M250 90 H260 V153" stroke="#dc2626" fill="none" />
+<text x="48" y="117" fill="#16a34a" font-size="12">True</text>
+<text x="270" y="117" fill="#dc2626" font-size="12">False</text>
+<rect x="5" y="153" width="150" height="45" rx="5" stroke="#16a34a" fill="#16a34a" fill-opacity=".08" />
+<text x="80" y="171" font-size="12" text-anchor="middle" fill="currentColor">继续执行</text>
+<text x="80" y="187" font-size="12" text-anchor="middle" fill="currentColor">return 0;</text>
+<rect x="185" y="153" width="150" height="45" rx="5" stroke="#dc2626" fill="#dc2626" fill-opacity=".08" />
+<text x="260" y="171" font-size="12" text-anchor="middle" fill="currentColor">Assertion failed</text>
+<text x="260" y="187" font-size="12" text-anchor="middle" fill="currentColor">abort()</text>
+</svg>

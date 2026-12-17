@@ -28,6 +28,8 @@
 
 [进程创建](#fork-notes) · [等待与同步](#wait-notes) · [程序替换](#exec-notes) · [重定向与管道](#shell-notes) · [信号与回调](#signal-notes) · [手册查询](#man-notes)
 
+**配套实验**　[官方 cpu-api 源码逐题讲解](cpu-api-lab.md) · [p1 创建](cpu-api-lab.md#p1) · [p2 等待](cpu-api-lab.md#p2) · [p3 替换](cpu-api-lab.md#p3) · [p4 重定向与断言](cpu-api-lab.md#p4)
+
 ## 二、核心内容讲解
 
 <a name="fork-notes"></a>
@@ -549,6 +551,8 @@ man -a fork       # 依次打开本机所有匹配页
 用 `ls -l | wc -l` 把本章串起来。Shell 用 `pipe()` 建立通道，用 `fork()` 创建子进程，用 `dup2()` 接好标准输入输出，再由子进程调用 `execvp()` 运行各自的命令。Shell 关闭自己持有的管道端，用 `waitpid()` 回收子进程。在前台运行期间，终端还可以向这一组进程发送信号。
 
 **考前读代码时先问三件事**：现在是哪一个进程？它的 fd 0、1、2 分别指向什么？哪些操作之间有明确的先后顺序？
+
+**实验自测**　[为什么 `assert(wc >= 0)` 通过，子进程仍可能执行失败？](cpu-api-lab.md#p4)
 
 ## 三、本章学习检查清单
 

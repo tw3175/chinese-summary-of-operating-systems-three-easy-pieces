@@ -1,0 +1,31 @@
+<svg viewBox="0 0 340 350" width="510" height="525" color="#192f45" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title>p3 从启动到子进程执行 wc、父进程继续打印的完整时序</title>
+<rect width="340" height="350" rx="8" fill="white"/>
+<rect x="105" y="5" width="130" height="32" rx="5" stroke="#64748b" fill="#64748b" fill-opacity=".1" />
+<text x="170" y="25" font-size="13" text-anchor="middle" fill="currentColor">p3 程序启动</text>
+<path d="M170 37 V50" stroke="currentColor" />
+<rect x="105" y="50" width="130" height="32" rx="5" stroke="#64748b" fill="#64748b" fill-opacity=".1" />
+<text x="170" y="70" font-size="13" text-anchor="middle" fill="currentColor">fork()</text>
+<path d="M170 82 V96 H85 V112 M170 96 H255 V112" stroke="currentColor" fill="none" />
+<text x="85" y="126" text-anchor="middle" font-size="14" font-weight="bold" fill="#3b82f6">Parent</text>
+<text x="255" y="126" text-anchor="middle" font-size="14" font-weight="bold" fill="#16a34a">Child</text>
+<rect x="15" y="139" width="140" height="34" rx="5" stroke="#3b82f6" fill="#3b82f6" fill-opacity=".1" />
+<text x="85" y="160" font-size="13" text-anchor="middle" fill="currentColor">wait(NULL)</text>
+<rect x="185" y="139" width="140" height="34" rx="5" stroke="#16a34a" fill="#16a34a" fill-opacity=".1" />
+<text x="255" y="160" font-size="12" text-anchor="middle" fill="currentColor">打印 Child 信息</text>
+<rect x="15" y="173" width="140" height="119" rx="4" stroke="#888888" stroke-dasharray="4 3" fill="#888888" fill-opacity=".06" />
+<text x="85" y="226" text-anchor="middle" font-size="13" fill="currentColor">Blocked</text>
+<text x="85" y="245" text-anchor="middle" font-size="12" fill="currentColor">等待子进程</text>
+<path d="M255 173 V187" stroke="#16a34a" />
+<rect x="185" y="187" width="140" height="34" rx="5" stroke="#d97706" fill="#d97706" fill-opacity=".1" />
+<text x="255" y="208" font-size="13" text-anchor="middle" fill="currentColor">execvp()</text>
+<path d="M255 221 V235" stroke="#d97706" />
+<rect x="185" y="235" width="140" height="34" rx="5" stroke="#d97706" fill="#d97706" fill-opacity=".1" />
+<text x="255" y="256" font-size="13" text-anchor="middle" fill="currentColor">执行 wc p3.c</text>
+<path d="M255 269 V283" stroke="#d97706" />
+<rect x="185" y="283" width="140" height="34" rx="5" stroke="#64748b" fill="#64748b" fill-opacity=".1" />
+<text x="255" y="304" font-size="13" text-anchor="middle" fill="currentColor">子进程退出</text>
+<path d="M185 300 H155 M85 292 V310" stroke="currentColor" fill="none" stroke-dasharray="4 3" />
+<rect x="15" y="310" width="140" height="34" rx="5" stroke="#3b82f6" fill="#3b82f6" fill-opacity=".1" />
+<text x="85" y="331" font-size="12" text-anchor="middle" fill="currentColor">打印 Parent 信息</text>
+</svg>

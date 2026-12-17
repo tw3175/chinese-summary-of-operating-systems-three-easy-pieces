@@ -1,0 +1,11 @@
+<svg viewBox="0 0 340 105" width="510" height="157.5" color="#192f45" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title>fork 使运行 p3 的进程从一个变为两个</title>
+<rect width="340" height="105" rx="8" fill="white"/>
+<rect x="115" y="4" width="110" height="33" rx="5" stroke="#3b82f6" fill="#3b82f6" fill-opacity=".1" />
+<text x="170" y="25" text-anchor="middle" font-size="12" fill="currentColor">p3 · PID 100</text>
+<path d="M170 37 V50 H85 V65 M170 50 H255 V65" stroke="currentColor" fill="none" />
+<rect x="20" y="65" width="130" height="34" rx="5" stroke="#3b82f6" fill="#3b82f6" fill-opacity=".1" />
+<text x="85" y="86" text-anchor="middle" font-size="12" fill="currentColor">p3 · PID 100</text>
+<rect x="190" y="65" width="130" height="34" rx="5" stroke="#16a34a" fill="#16a34a" fill-opacity=".1" />
+<text x="255" y="86" text-anchor="middle" font-size="12" fill="currentColor">p3 · PID 101</text>
+</svg>

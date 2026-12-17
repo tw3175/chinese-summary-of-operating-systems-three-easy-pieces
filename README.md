@@ -9,4 +9,6 @@
 
 [`fork()` 之后谁先打印？](chapters/05-process-api/fork-lab.md)　对比 1,000 次终端运行和 GDB 调试的结果，用 `wait()` 验证输出顺序。
 
+[官方 cpu-api 实验：从 p1 到 p4](chapters/05-process-api/cpu-api-lab.md)　跟踪 PID 和标准输出，读懂 `execvp()`、重定向与 `assert(wc >= 0)`，附 12 项自测。
+
 [OSTEP 教材官网](https://pages.cs.wisc.edu/~remzi/OSTEP/)
