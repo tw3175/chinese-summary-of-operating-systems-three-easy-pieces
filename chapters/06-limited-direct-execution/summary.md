@@ -128,6 +128,80 @@ Trap 是教材中描述受保护的控制权转移所使用的术语。
 
 ---
 
+#### 5. 每个进程都要从用户态进入内核态，再回到用户态吗？
+
+普通用户程序由内核准备执行环境后进入用户态。加法和循环通常直接在用户态执行。整个生命周期中可以多次进入内核，也可能在某一次进入后就结束。Linux 内核线程则可以一直执行内核代码。
+
+| 进入内核的原因 | 谁触发 | 例子 |
+| --- | --- | --- |
+| System Call（系统调用） | 程序主动请求服务 | `write()`、`read()` |
+| Interrupt（中断） | 硬件异步通知 | 时钟、键盘中断 |
+| Exception（异常） | CPU 在执行当前指令时检测到事件 | 缺页、整数除零 |
+
+```mermaid
+flowchart LR
+    A["A 在用户态运行"] --> K["进入内核"]
+    K -->|"请求完成"| AA["返回 A 的用户态"]
+    K -->|"调度器选择 B"| B["切换上下文，返回 B 的用户态"]
+    K -->|"A 退出"| E["A 不再返回用户态"]
+```
+
+**判断题**　进程 A 执行系统调用时还能处于 Running 吗？可以。User / Kernel 描述 CPU 的执行权限，Running / Ready / Blocked 描述任务的调度状态。要判断是否发生任务切换，得看 CPU 是否改为执行另一个任务。
+
+<details>
+<summary>衔接第 5 章：execvp 的实参与进入内核的关系</summary>
+
+```c
+execvp(args[0], args);
+```
+
+按这种惯用写法组织数组时，请注意：
+
+- `args[0]` 是你想执行的程序名称。
+- `args[1]` 开始是传给程序的命令行参数。
+- 数组最后一个元素必须是 `NULL`。
+
+例如：
+
+| Linux 命令 | args 数组 |
+|--------|--------|
+| `ls` | `{"ls", NULL}` |
+| `ls -l` | `{"ls", "-l", NULL}` |
+| `wc p3.c` | `{"wc", "p3.c", NULL}` |
+| `cat hello.txt` | `{"cat", "hello.txt", NULL}` |
+| `gcc main.c -o main` | `{"gcc", "main.c", "-o", "main", NULL}` |
+
+无论上面哪一种情况，都可以统一写成：
+
+```c
+execvp(args[0], args);
+```
+
+完整示例：
+
+```c
+#include <stdio.h>
+#include <unistd.h>
+
+int main(void)
+{
+    char *args[] = {"ls", "-l", NULL};
+
+    execvp(args[0], args);
+
+    perror("execvp failed");
+    return 1;
+}
+```
+
+注意，这是一种通用的惯用写法，而不是强制要求。第一个参数也可以单独指定。
+
+**实际上，Linux Shell 执行外部命令的基本原理就是解析命令，构造参数数组，再通过 `fork()` 和 `execvp()` 或其他 `exec` 系列函数执行程序。**
+
+第一个实参指定查找哪个文件，第二个实参提供完整的参数数组。`argv[0]` 按约定是程序名，程序可以读取它，末尾的空指针不计入 `argc`。构造数组属于用户态操作，库函数查找程序后通过 `execve()` 请求内核替换映像。成功后仍是同一 PID，但进入新程序，不再返回旧调用点。详见 [p3 参数实验](../05-process-api/cpu-api-lab.md#execvp-args)。
+
+</details>
+
 ### 6.3 Problem \#2: Switching Between Processes（进程切换）
 
 这是本章最重要的部分之一。
@@ -153,6 +227,56 @@ int main(void)
 操作系统依赖程序主动交出 CPU，例如执行系统调用或者 `yield()`。
 
 缺点是：如果程序一直运行且不主动交出 CPU，操作系统就可能无法重新取得该 CPU 的控制权。
+
+##### 主动让出 CPU：`sched_yield()`
+
+教材的 `yield()` 表示让调度器重新选择。假设单核上 A 正在运行，B、C 已就绪。A 主动让出后，B 可能运行，A 仍有运行资格。若调度器再次选中 A，其他任务可能根本没有执行。
+
+```c
+#include <stdio.h>
+#include <sched.h>
+
+int main(void)
+{
+    printf("Before yield\n");
+
+    sched_yield();
+
+    printf("After yield\n");
+
+    return 0;
+}
+```
+
+函数原型：
+
+```c
+int sched_yield(void);
+```
+
+- 不接受任何参数。
+- 成功返回 `0`。
+- 失败返回 `-1`。
+- 不保证一定切换到其他进程，也可能继续运行当前进程。
+
+查看 Linux 手册：
+
+```bash
+man 2 sched_yield
+```
+
+**对比让出、睡眠、等待和退出**
+
+| 函数 | 作用 | 调用后的典型状态 |
+|--------|--------|--------|
+| `sched_yield()` | 主动让出 CPU | 仍可运行，可能立即继续 |
+| `sleep(1)` | 暂停执行约一秒 | Blocked |
+| `wait(NULL)` | 等待子进程结束 | Blocked（如果需要等待） |
+| `exit(0)` | 结束当前进程 | Terminated |
+
+最重要的区别是：`yield()` 不会让进程进入阻塞状态，它仍然具备被立即调度的资格。
+
+程序输出 Before 和 After 只能说明调用前后的代码都执行了，无法证明中间运行过 B。实际行为受调度策略影响，不要用它替代同步机制。
 
 #### 2\. Non-Cooperative Approach（非协作式调度）
 
@@ -270,13 +394,55 @@ write(1, "Hello\n", 6) = 6
 
 `strace` 可以帮助你观察用户程序向内核发出的系统调用。
 
+#### 怎样读懂这一次 `write`？
+
+先确认 VS Code 终端已进入 Ubuntu。若提示符是 PowerShell 的 `PS ...>`，先执行 `wsl -d Ubuntu`。用 `command -v strace` 检查工具，缺失时在 Ubuntu 中执行 `sudo apt update` 和 `sudo apt install strace`，并用 Linux GCC 重新编译源码。
+
+```bash
+gcc test.c -o test
+strace -e trace=write -o trace.txt ./test
+cat trace.txt
+```
+
+这里 GCC 的 `-o` 指定可执行文件名，strace 的 `-o` 指定跟踪日志。程序向标准输出打印 Hello，跟踪工具默认向标准错误写日志。两者在同一终端可能交错，分开后就容易看清。
+
+```text
+write(1, "Hello\n", 6) = 6
++++ exited with 0 +++
+```
+
+| 字段 | 解释 |
+| --- | --- |
+| `1` | 标准输出 fd，来自 `<unistd.h>` 中的 `STDOUT_FILENO`。0 和 2 分别为标准输入和标准错误 |
+| `"Hello\n"` | 缓冲区中的数据，末尾换行占一个字节 |
+| 括号内的 `6` | 请求写入 6 字节，不含字符串的终止符 |
+| `= 6` | 本次实际写入 6 字节。一般情况下也可能短写，出错返回 -1 |
+| `exited with 0` | 进程退出码为 0，与返回的字节数含义不同 |
+
+```text
+下标     0   1   2   3   4   5    6
+内容     H   e   l   l   o   \n   \0
+写入     └─────── 6 字节 ─────┘    不写入
+```
+
+| 特性 | `printf()` | `write()` |
+|--------|--------|--------|
+| 类型 | C 标准库函数 | POSIX 系统调用接口 |
+| 头文件 | `stdio.h` | `unistd.h` |
+| 格式化输出 | 支持 | 不支持 |
+| 用户空间缓冲 | 通常有 | 无 stdio 缓冲 |
+| 抽象层次 | 较高 | 较低 |
+| 是否每次调用都进入内核 | 不一定 | 通常是 |
+
+`printf()` 先在用户态格式化并缓冲，刷新时通常才通过 `write()` 请求内核写出。一次系统调用可以直接返回当前进程，不能用 `strace` 输出的行数代替上下文切换次数。
+
 ### 实验 2：观察上下文切换次数
 
 ```bash
-grep ctxt_switches /proc/$/status
+grep ctxt_switches /proc/$$/status
 ```
 
-这里的 `$` 指当前 Bash 的 PID。若使用 `cat /proc/self/status`，看到的是读取文件的 `cat` 自身。以下两个值是累计次数。
+这里的 `$$` 指当前 Bash 的 PID。若使用 `cat /proc/self/status`，看到的是读取文件的 `cat` 自身。以下两个值是累计次数。
 
 ```text
 voluntary_ctxt_switches
@@ -320,6 +486,96 @@ top
 多核系统上，其他进程可能使用另一颗核心。要观察同一核心上的竞争，可在两个终端分别执行 `taskset -c 0 timeout 10s ./loop`（假设 CPU 0 可用），在 `top` 中观察两个进程如何分享 CPU。
 
 10 秒后自动结束，也可按 `Ctrl+C` 提前终止。
+
+#### 1. `timeout 10s ./loop` 具体做什么？
+
+`timeout` 启动当前目录中的 `loop`，经过 10 秒仍在运行时默认发送 `SIGTERM`。对这个普通无限循环，紧接着执行 `echo $?` 通常会看到 124，表示超时。这里的 10 秒是运行时限，和调度时间片无关。单位还可以用 `m`、`h`。若程序忽略终止信号，`timeout -k 2s 10s ./loop` 会在额外等待 2 秒后发送 `SIGKILL`。
+
+**本次排错**　执行 `gcc test.c -o test` 后运行 `timeout 10s ./loop`，得到 `No such file or directory`。编译器生成的是 `test`。用 `ls -l` 核对后，运行 `timeout 10s ./test` 即可。下文统一使用 `loop.c` 和 `./loop`，避免与实验 1 混淆。
+
+#### 2. 读懂 top 的截图
+
+先启动 `top`，再在另一个 Ubuntu 终端执行 `timeout 60s ./loop`。大写 `P` 按 CPU 使用率排序。若程序已经超时，列表中就找不到它了。
+
+```text
+Tasks: 38 total, 2 running, 36 sleeping
+%Cpu(s): 6.3 us, 0.0 sy, 0.0 ni, 93.7 id
+```
+
+原记录中共有 38 个任务，2 个处于运行或可运行状态，36 个睡眠。两个 R 状态的 PID 为 192855 和 192811，截图没有显示 COMMAND 列，无法确认各自的程序名。
+
+| 字段 | 含义 |
+|--------|--------|
+| PID | 进程 ID |
+| USER | 进程所属用户 |
+| PR | 调度优先级 |
+| NI | Nice 值 |
+| VIRT | 虚拟内存大小 |
+| RES | 驻留物理内存大小 |
+| SHR | 可共享的驻留内存大小 |
+| S | 进程状态 |
+| %CPU | CPU 使用率 |
+| %MEM | 内存使用率 |
+| COMMAND | 程序名称 |
+
+**S 列是状态，列里的 S 表示可中断睡眠。**
+
+| 状态 | 含义 |
+|--------|--------|
+| R | Running / Runnable |
+| S | Interruptible Sleep（可中断睡眠） |
+| D | Uninterruptible Sleep（不可中断睡眠） |
+| T | Stopped（停止） |
+| Z | Zombie（僵尸进程） |
+
+**为什么单个任务接近 100%，顶部却只有 6.3%？** 默认常见显示方式下，进程行以一颗逻辑 CPU 为基准，顶部汇总全部逻辑 CPU。本机 WSL 运行 `nproc` 得到 16。假设一个单线程占满一颗，其余空闲，整体占用就是 1 ÷ 16 = 6.25%。
+
+```text
+一颗忙碌，其余空闲（示意）
+■ □ □ □   □ □ □ □   □ □ □ □   □ □ □ □
+```
+
+`us` 是用户态时间占比，`sy` 是内核态占比，`ni` 是调整过 nice 的用户任务占比，`id` 是空闲占比。显示 0.0% 可能来自舍入。6.3% 与上述估算吻合，但它反映整个采样窗口，不能全部归给某个 PID。
+
+#### 3. 怎样验证抢占？
+
+先让两个终端共用一颗允许使用的逻辑 CPU。用 `taskset -pc $$` 查看当前 Bash 可用的编号，本机为 0–15。若没有 0，请在两条命令中换成同一个可用编号。
+
+```bash
+# 终端 A
+taskset -c 0 timeout 60s ./loop
+
+# 终端 B
+taskset -c 0 top -d 1
+```
+
+```text
+CPU 0 上一种可能的执行顺序，时间向右
+loop ──► top 刷新 ──► loop ──► top 刷新 ──► loop
+```
+
+多核机器上，若未绑定 CPU，`top` 可能在另一核心上运行。绑到同一 CPU 后，即使循环从不主动让出，`top` 仍有机会运行。
+
+按 `q` 离开 top，执行下面的命令。若列表中有多个同名进程，核对 PID 后只选本次实验的一个。
+
+```bash
+pgrep -ax loop
+read -p '输入本次 loop 的 PID: ' pid
+top -p "$pid"                       # 按 q 后继续
+grep ctxt_switches "/proc/$pid/status"
+watch -n 1 "grep ctxt_switches /proc/$pid/status"
+```
+
+进程退出后对应的 `/proc` 条目会消失。按 Ctrl+C 结束 watch。若沿用原来的程序名，把查找命令改成 `pgrep -ax test`。
+
+**同核对照实测**　另外启动两个绑定 CPU 0 的无限循环，各限时 3 秒，间隔约 1 秒读取两次累计计数。
+
+| 任务 | voluntary | nonvoluntary | 非自愿切换增量 |
+| --- | --- | --- | ---: |
+| 循环 A | 10 → 10 | 37 → 162 | 125 |
+| 循环 B | 6 → 6 | 34 → 158 | 124 |
+
+两个循环都没有在循环体中调用 `sched_yield()`、`sleep()` 或系统调用。采样期间，自愿切换次数不变，非自愿切换次数增加，说明两个任务都被抢占过。两个 `timeout` 最后均返回 124。计数是本次测量值，不能据此推断固定时间片，也不能把每次中断都算作一次任务切换。
 
 ### 课后测量：怎样估算开销？
 
