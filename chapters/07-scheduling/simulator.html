@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPU 调度实验</title>
+<style>
+body{font:16px/1.65 system-ui;color:#18324a;margin:5vh auto;padding:0 4%;max-width:820px}
+table{border-collapse:collapse;width:100%;margin:1em 0}td,th{text-align:center;border-bottom:1px solid #dae4ea;padding:6px}
+input,select,button{width:5em;padding:6px;font:inherit;border:1px solid #aac1cc;border-radius:6px}
+button{width:auto;background:#154867;color:white;cursor:pointer}#chart{display:flex;overflow:auto;padding:12px 0}span{padding:10px 4px;white-space:nowrap;text-align:center;border-right:2px solid white}small{display:block}
+</style>
+<h1>CPU 调度实验</h1>
+<p>单核 · 时间单位为秒 · 忽略 I/O 和切换开销</p>
+<form id="controls">
+<button type="reset">重置为抢占实验</button> <button type="button" id="rr">RR 实验 · 每个任务 5 秒</button>
+<table><tr><th>进程</th><th>到达时间</th><th>CPU 时长</th></tr>
+<tr><td>A</td><td><input required type="number" min="0" max="999" value="0"></td><td><input required type="number" min="1" max="999" value="100"></td></tr>
+<tr><td>B</td><td><input required type="number" min="0" max="999" value="10"></td><td><input required type="number" min="1" max="999" value="10"></td></tr>
+<tr><td>C</td><td><input required type="number" min="0" max="999" value="10"></td><td><input required type="number" min="1" max="999" value="10"></td></tr>
+</table>
+<label>策略 <select><option>FIFO</option><option>SJF</option><option selected>STCF</option><option>RR</option></select></label>
+<label>RR 时间片 <input type="number" required min="1" max="999" value="1"></label></form>
+<div id="chart"></div><strong id="stats"></strong>
+<table><thead><tr><th>进程</th><th>完成</th><th>周转</th><th>等待</th><th>响应</th></tr></thead><tbody id="results"></tbody></table>
+<p>周转时间 = 完成 − 到达。等待时间 = 周转 − CPU 时长。响应时间 = 首次运行 − 到达。</p>
+<script>
+function simulate(policy, q, input) {
+  const jobs = input.map(([arrival,burst],id)=>({id,arrival,burst,left:burst}))
+    .sort((a,b)=>a.arrival-b.arrival || a.id-b.id)
+  const queue=[], timeline=[]
+  let time=0, i=0
+  function admit(){
+    while(i<jobs.length && jobs[i].arrival<=time) queue.push(jobs[i++])
+  }
+  while(queue.length || i<jobs.length){
+    if(!queue.length && time<jobs[i].arrival){
+      timeline.push([time,'idle',jobs[i].arrival])
+      time=jobs[i].arrival
+    }
+    admit()
+    if(policy==='SJF'||policy==='STCF')
+      queue.sort((a,b)=>a.left-b.left || a.arrival-b.arrival || a.id-b.id)
+    const job=queue.shift()
+    job.start ??= time
+    let duration=job.left
+    if(policy==='RR') duration=Math.min(q,duration)
+    if(policy==='STCF' && i<jobs.length) duration=Math.min(duration,jobs[i].arrival-time)
+    timeline.push([time,'ABC'[job.id],time+duration])
+    time+=duration
+    job.left-=duration
+    admit()
+    if(job.left) queue.push(job)
+    else job.end=time
+  }
+  const rows=jobs.sort((a,b)=>a.id-b.id).map(j=>['ABC'[j.id],j.end,j.end-j.arrival,j.end-j.arrival-j.burst,j.start-j.arrival])
+  const avg=k=>(rows.reduce((sum,r)=>sum+r[k],0)/rows.length).toFixed(2)
+  const switches=timeline.filter((r,i)=>i && r[1]!='idle' && timeline[i-1][1]!='idle' && timeline[i-1][1]!=r[1]).length
+  return {rows,timeline,switches,response:avg(4),turnaround:avg(2)}
+}
+const $=s=>document.querySelector(s), form=$('form'), inputs=[...form.querySelectorAll('input')]
+function render(){
+  $('#chart').replaceChildren()
+  $('#results').replaceChildren()
+  if(!form.checkValidity()){ $('#stats').textContent='请输入有效的整数时间。'; return }
+  const v=inputs.map(x=>x.valueAsNumber)
+  const r=simulate($('select').value,v[6],[v.slice(0,2),v.slice(2,4),v.slice(4,6)])
+  for(const [a,name,b] of r.timeline){
+    const el=document.createElement('span')
+    el.style.background=({A:'#b9d9fb',B:'#aae6d6',C:'#ffe1a6',idle:'#eee'})[name]
+    el.style.flex=(b-a)+' 0 60px'
+    el.innerHTML=name+'<small>'+a+'–'+b+'</small>'
+    $('#chart').append(el)
+  }
+  $('#stats').textContent='平均周转 '+r.turnaround+' s · 平均响应 '+r.response+' s · 进程间直接切换 '+r.switches+' 次'
+  for(const row of r.rows){
+    const tr=$('#results').insertRow()
+    for(const value of row) tr.insertCell().textContent=value
+  }
+}
+form.oninput=render
+form.onreset=()=>setTimeout(render,0)
+form.onsubmit=e=>e.preventDefault()
+$('#rr').onclick=()=>{
+  inputs.forEach((x,i)=>x.value=[0,5,0,5,0,5,1][i])
+  $('select').value='RR'
+  render()
+}
+render()
+</script></html>

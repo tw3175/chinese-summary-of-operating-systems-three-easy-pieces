@@ -5,6 +5,7 @@
 | 第 4 章 | [The Abstraction: The Process（进程抽象）](chapters/04-process/summary.md) | CPU 时间线、进程结构、进程创建、状态转换 |
 | 第 5 章 | [Interlude: Process API（进程 API）](chapters/05-process-api/summary.md) | `fork()`、`wait()`、`exec()`、Shell 执行流程、管道 |
 | 第 6 章 | [Mechanism: Limited Direct Execution（受限直接执行）](chapters/06-limited-direct-execution/summary.md) | 特权级、系统调用、时钟中断、上下文切换 |
+| 第 7 章 | [Scheduling: Introduction（CPU 调度导论）](chapters/07-scheduling/summary.md) | FIFO、SJF、STCF、RR、I/O 重叠、[调度模拟器](chapters/07-scheduling/simulator.html) |
 
 ### 第 5 章实验
 
