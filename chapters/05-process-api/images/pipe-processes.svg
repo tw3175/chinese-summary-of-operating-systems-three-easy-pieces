@@ -1,0 +1,25 @@
+<svg viewBox="0 0 340 220" width="510" height="330" color="#192f45" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title>典型 Shell 分别创建 ls 和 wc，两者通过管道连接</title>
+<rect width="340" height="220" rx="8" fill="white"/>
+<rect x="105" y="5" width="130" height="38" rx="6" stroke="#888888" fill="#888888" fill-opacity=".1" />
+<text x="170" y="29" font-size="13" text-anchor="middle" fill="currentColor">Shell (Parent)</text>
+<path d="M170 43 V58 H65 V80 M170 58 H275 V80" stroke="currentColor" fill="none" opacity=".6" />
+<text x="95" y="53" font-size="11" fill="currentColor">fork()</text>
+<text x="240" y="53" font-size="11" fill="currentColor">fork()</text>
+<rect x="5" y="80" width="120" height="68" rx="6" stroke="#4285f4" fill="#4285f4" fill-opacity=".1" />
+<rect x="215" y="80" width="120" height="68" rx="6" stroke="#16a34a" fill="#16a34a" fill-opacity=".1" />
+<g fill="currentColor" text-anchor="middle" font-size="12">
+<text x="65" y="98">Child 1</text>
+<text x="65" y="119" font-weight="bold">ls -l</text>
+<text x="65" y="137" font-size="10">stdout (fd 1)</text>
+<text x="275" y="98">Child 2</text>
+<text x="275" y="119" font-weight="bold">wc -l</text>
+<text x="275" y="137" font-size="10">stdin (fd 0)</text>
+</g>
+<rect x="136" y="105" width="68" height="28" rx="5" stroke="#d97706" fill="#d97706" fill-opacity=".12" />
+<text x="170" y="123" text-anchor="middle" font-size="12" fill="#d97706">Pipe</text>
+<path d="M125 119 H136 M204 119 H215 M209 115 L215 119 L209 123" stroke="#d97706" stroke-width="1.5" fill="none" />
+<path d="M275 148 V180 M270 174 L275 180 L280 174" stroke="currentColor" fill="none" />
+<rect x="215" y="180" width="120" height="32" rx="5" stroke="#888888" fill="#888888" fill-opacity=".1" />
+<text x="275" y="200" font-size="12" text-anchor="middle" fill="currentColor">Terminal</text>
+</svg>

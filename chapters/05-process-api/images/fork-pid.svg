@@ -1,0 +1,25 @@
+<svg viewBox="0 0 340 250" width="510" height="375" color="#192f45" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title>父进程的 rc 为 1001，子进程的 rc 为 0</title>
+<rect width="340" height="250" rx="8" fill="white"/>
+<rect x="100" y="8" width="140" height="48" rx="8" fill="#888888" fill-opacity=".10" stroke="#888888" />
+<g fill="currentColor" text-anchor="middle" font-size="12">
+<text x="170" y="27">原始进程</text>
+<text x="170" y="44">PID = 1000</text>
+</g>
+<path d="M170 56 V72" stroke="currentColor" opacity=".6" />
+<rect x="115" y="72" width="110" height="35" rx="7" fill="#888888" fill-opacity=".1" stroke="#888888" />
+<text x="170" y="94" text-anchor="middle" font-size="13" fill="currentColor">fork()</text>
+<path d="M170 107 V124 H84 V144 M170 124 H256 V144" fill="none" stroke="currentColor" opacity=".6" />
+<rect x="5" y="144" width="158" height="99" rx="8" fill="#4285f4" fill-opacity=".09" stroke="#4285f4" />
+<rect x="177" y="144" width="158" height="99" rx="8" fill="#16a34a" fill-opacity=".09" stroke="#16a34a" />
+<g text-anchor="middle" fill="currentColor" font-size="12">
+<text x="84" y="163" font-weight="bold">Parent</text>
+<text x="84" y="182">PID = 1000</text>
+<text x="84" y="200">rc = 1001</text>
+<text x="84" y="224">输出 Parent</text>
+<text x="256" y="163" font-weight="bold">Child</text>
+<text x="256" y="182">PID = 1001</text>
+<text x="256" y="200">rc = 0</text>
+<text x="256" y="224">输出 Child</text>
+</g>
+</svg>

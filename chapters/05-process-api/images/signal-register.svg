@@ -1,0 +1,18 @@
+<svg viewBox="0 0 340 175" width="510" height="262.5" color="#192f45" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title>signal 的两个实参分别是信号编号和处理函数的地址</title>
+<rect width="340" height="175" rx="8" fill="white"/>
+<rect x="50" y="5" width="240" height="35" rx="6" stroke="#888888" fill="#888888" fill-opacity=".08" />
+<text x="170" y="27" font-size="14" text-anchor="middle" fill="currentColor">signal(SIGINT, handler)</text>
+<path d="M170 40 V54 H85 V68 M170 54 H255 V68" stroke="currentColor" fill="none" opacity=".6" />
+<rect x="5" y="68" width="160" height="45" rx="6" stroke="#4285f4" fill="#4285f4" fill-opacity=".1" />
+<rect x="175" y="68" width="160" height="45" rx="6" stroke="#16a34a" fill="#16a34a" fill-opacity=".1" />
+<g font-size="12" text-anchor="middle" fill="currentColor">
+<text x="85" y="85" font-weight="bold">int signum</text>
+<text x="85" y="102">2</text>
+<text x="255" y="85" font-weight="bold">void (*)(int)</text>
+<text x="255" y="102">handler 的地址</text>
+</g>
+<path d="M85 113 V125 H170 V137 M255 113 V125 H170" stroke="currentColor" fill="none" opacity=".6" />
+<rect x="50" y="137" width="240" height="33" rx="6" stroke="#888888" fill="#888888" fill-opacity=".08" />
+<text x="170" y="158" text-anchor="middle" font-size="12" fill="currentColor">注册关系：SIGINT → handler</text>
+</svg>

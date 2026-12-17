@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="218" viewBox="0 0 600 218" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" fill="#192f45" text-anchor="middle">
+<title>父进程阻塞、就绪、重新运行的一种可能时序</title>
+<rect width="600" height="218" fill="#fff" rx="10"/>
+<text x="48" y="68" font-size="15" font-weight="700">Parent</text>
+<text x="48" y="136" font-size="15" font-weight="700">Child</text>
+<path d="M95 181 H574 l-9 -5 m9 5 l-9 5" fill="none" stroke="#526877" stroke-width="1.5"/>
+<text x="548" y="205" font-size="14" font-weight="400">时间</text>
+<rect x="96" y="42" width="90" height="42" rx="6" stroke="#169975" fill="#e9f9f4"/>
+<text x="141" y="68" font-size="15" font-weight="400">Running</text>
+<rect x="188" y="42" width="198" height="42" rx="6" stroke="#c28422" fill="#ffF5e5"/>
+<text x="287" y="68" font-size="15" font-weight="400">Blocked</text>
+<rect x="388" y="42" width="97" height="42" rx="6" stroke="#387cd4" fill="#eef5ff"/>
+<text x="436.5" y="68" font-size="15" font-weight="400">Ready</text>
+<rect x="487" y="42" width="90" height="42" rx="6" stroke="#169975" fill="#e9f9f4"/>
+<text x="532" y="68" font-size="15" font-weight="400">Running</text>
+<rect x="96" y="110" width="90" height="42" rx="6" stroke="#387cd4" fill="#eef5ff"/>
+<text x="141" y="136" font-size="15" font-weight="400">Ready</text>
+<rect x="188" y="110" width="198" height="42" rx="6" stroke="#169975" fill="#e9f9f4"/>
+<text x="287" y="136" font-size="15" font-weight="400">Running</text>
+<rect x="388" y="110" width="189" height="42" rx="6" stroke="#aab8c8" fill="#f6f8fc"/>
+<text x="482.5" y="136" font-size="15" font-weight="400">Exited</text>
+<text x="187" y="26" font-size="14" font-weight="400">wait() 阻塞</text>
+<text x="387" y="26" font-size="14" font-weight="400">子进程退出</text>
+<text x="510" y="26" font-size="14" font-weight="400">父进程获调度</text>
+</svg>

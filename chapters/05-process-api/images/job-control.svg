@@ -1,0 +1,21 @@
+<svg viewBox="0 0 340 210" width="510" height="315" color="#192f45" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title>Ctrl+Z 暂停，fg 恢复前台任务，Ctrl+C 默认终止</title>
+<rect width="340" height="210" rx="8" fill="white"/>
+<rect x="100" y="8" width="140" height="48" rx="7" stroke="#16a34a" fill="#16a34a" fill-opacity=".1" />
+<text x="170" y="28" font-size="13" font-weight="bold" text-anchor="middle" fill="#16a34a">Running</text>
+<text x="170" y="44" font-size="11" text-anchor="middle" fill="currentColor">正在运行</text>
+<rect x="100" y="91" width="140" height="48" rx="7" stroke="#d97706" fill="#d97706" fill-opacity=".1" />
+<text x="170" y="111" font-size="13" font-weight="bold" text-anchor="middle" fill="#d97706">Stopped</text>
+<text x="170" y="127" font-size="11" text-anchor="middle" fill="currentColor">暂停</text>
+<path d="M120 56 V91 M115 84 L120 91 L125 84" stroke="currentColor" fill="none" />
+<path d="M220 91 V56 M215 63 L220 56 L225 63" stroke="currentColor" fill="none" />
+<text x="109" y="71" text-anchor="end" font-size="11" fill="currentColor">Ctrl+Z</text>
+<text x="109" y="84" text-anchor="end" font-size="10" fill="#888888">SIGTSTP</text>
+<text x="232" y="71" font-size="11" fill="currentColor">fg</text>
+<text x="232" y="84" font-size="10" fill="#888888">SIGCONT</text>
+<rect x="100" y="166" width="140" height="38" rx="7" stroke="#dc2626" fill="#dc2626" fill-opacity=".1" />
+<text x="170" y="189" font-size="13" font-weight="bold" text-anchor="middle" fill="#dc2626">Terminated</text>
+<path d="M100 32 H16 V185 H100 M93 180 L100 185 L93 190" stroke="#dc2626" fill="none" />
+<text x="24" y="151" font-size="11" fill="#dc2626">Ctrl+C</text>
+<text x="24" y="164" font-size="10" fill="#dc2626">SIGINT</text>
+</svg>

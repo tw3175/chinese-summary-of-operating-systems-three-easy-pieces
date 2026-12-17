@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="338" viewBox="0 0 600 338" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" fill="#192f45" text-anchor="middle">
+<title>父子进程的内核栈、寄存器现场和打开文件描述</title>
+<rect width="600" height="338" fill="#fff" rx="10"/>
+<rect x="12" y="12" width="276" height="215" rx="6" stroke="#387cd4" fill="#eef5ff"/>
+<text x="150" y="39" font-size="17" font-weight="700">Parent   ·   PID 1000</text>
+<rect x="26" y="52" width="248" height="34" rx="6" stroke="#c1cdd9" fill="white"/>
+<text x="150" y="74" font-size="15" font-weight="400">独立的 task_struct</text>
+<rect x="26" y="94" width="248" height="34" rx="6" stroke="#c1cdd9" fill="white"/>
+<text x="150" y="116" font-size="15" font-weight="400">内核栈与 Kernel Context</text>
+<rect x="26" y="136" width="248" height="34" rx="6" stroke="#c1cdd9" fill="white"/>
+<text x="150" y="158" font-size="15" font-weight="400">pt_regs   ·   RAX = 1001</text>
+<rect x="26" y="178" width="248" height="34" rx="6" stroke="#c1cdd9" fill="white"/>
+<text x="150" y="200" font-size="15" font-weight="400">文件描述符表   ·   fd 3</text>
+<rect x="312" y="12" width="276" height="215" rx="6" stroke="#169975" fill="#e9f9f4"/>
+<text x="450" y="39" font-size="17" font-weight="700">Child   ·   PID 1001</text>
+<rect x="326" y="52" width="248" height="34" rx="6" stroke="#c1cdd9" fill="white"/>
+<text x="450" y="74" font-size="15" font-weight="400">独立的 task_struct</text>
+<rect x="326" y="94" width="248" height="34" rx="6" stroke="#c1cdd9" fill="white"/>
+<text x="450" y="116" font-size="15" font-weight="400">内核栈与 Kernel Context</text>
+<rect x="326" y="136" width="248" height="34" rx="6" stroke="#c1cdd9" fill="white"/>
+<text x="450" y="158" font-size="15" font-weight="400">pt_regs   ·   RAX = 0</text>
+<rect x="326" y="178" width="248" height="34" rx="6" stroke="#c1cdd9" fill="white"/>
+<text x="450" y="200" font-size="15" font-weight="400">文件描述符表   ·   fd 3</text>
+<path d="M150 212 V244 H450 V212 M300 244 V261 m-6 -7 l6 7 l6 -7" fill="none" stroke="#526877" stroke-width="1.5"/>
+<rect x="105" y="262" width="390" height="60" rx="6" stroke="#c28422" fill="#ffF5e5"/>
+<text x="300" y="286" font-size="16" font-weight="700">共同引用的打开文件描述</text>
+<text x="300" y="308" font-size="14" font-weight="400">共享同一个文件偏移量（以普通文件为例）</text>
+</svg>

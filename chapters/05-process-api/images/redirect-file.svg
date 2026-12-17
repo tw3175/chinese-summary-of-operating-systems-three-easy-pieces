@@ -1,0 +1,19 @@
+<svg viewBox="0 0 340 166" width="510" height="249" color="#192f45" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title>Shell 创建子进程，ls 的标准输出被重定向到 output.txt</title>
+<rect width="340" height="166" rx="8" fill="white"/>
+<rect x="110" y="5" width="120" height="35" rx="6" stroke="#888888" fill="#888888" fill-opacity=".1" />
+<text x="170" y="27" font-size="13" text-anchor="middle" fill="currentColor">Shell (Parent)</text>
+<path d="M170 40 V65" stroke="currentColor" opacity=".6" />
+<text x="180" y="56" font-size="11" fill="currentColor">fork()</text>
+<rect x="110" y="65" width="120" height="40" rx="6" stroke="#4285f4" fill="#4285f4" fill-opacity=".12" />
+<text x="170" y="81" font-size="12" text-anchor="middle" fill="currentColor">Child Process</text>
+<text x="170" y="96" font-size="12" text-anchor="middle" fill="currentColor">exec: ls -l</text>
+<path d="M110 85 H52 V125" stroke="#888888" stroke-dasharray="4 3" fill="none" />
+<path d="M230 85 H283 V125 M278 118 L283 125 L288 118" stroke="#16a34a" stroke-width="1.5" fill="none" />
+<rect x="4" y="125" width="96" height="35" rx="5" stroke="#888888" stroke-dasharray="4 3" fill="none" />
+<text x="52" y="147" font-size="12" text-anchor="middle" fill="currentColor" opacity=".5">Terminal</text>
+<path d="M44 109 L60 121 M60 109 L44 121" stroke="#dc2626" stroke-width="2" />
+<rect x="230" y="125" width="106" height="35" rx="5" stroke="#16a34a" fill="#16a34a" fill-opacity=".12" />
+<text x="283" y="147" font-size="12" text-anchor="middle" fill="currentColor">output.txt</text>
+<text x="282" y="76" font-size="10" text-anchor="middle" fill="#16a34a">stdout</text>
+</svg>
