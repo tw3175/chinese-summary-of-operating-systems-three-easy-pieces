@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 230" width="510" height="345" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" fill="#192f45" text-anchor="middle">
+<title>同一程序在两种环境下可能出现的输出时序</title>
+<rect width="340" height="230" fill="#fff" rx="8"/>
+<path d="M170 30 V220" stroke="#a0aab8" stroke-dasharray="4 4"/>
+<g font-size="13" font-weight="bold"><text x="85" y="20">直接运行</text><text x="255" y="20">GDB 调试运行</text></g>
+<path d="M85 66 V85 M255 66 V85 M85 123 V172 M255 123 V135 M255 165 V180" stroke="#8494a8" fill="none"/>
+<rect x="30" y="36" width="110" height="30" rx="5" fill="#888888" fill-opacity=".12" stroke="#888888"/>
+<text x="85" y="55" font-size="12">fork()</text>
+<rect x="200" y="36" width="110" height="30" rx="5" fill="#888888" fill-opacity=".12" stroke="#888888"/>
+<text x="255" y="55" font-size="12">fork()</text>
+<rect x="25" y="85" width="120" height="38" rx="5" fill="#3b82f6" fill-opacity=".12" stroke="#3b82f6"/>
+<text x="85" y="108" font-size="12">Parent 输出</text>
+<rect x="25" y="172" width="120" height="38" rx="5" fill="#16a34a" fill-opacity=".12" stroke="#16a34a"/>
+<text x="85" y="195" font-size="12">Child 输出</text>
+<rect x="195" y="85" width="120" height="38" rx="5" fill="#d97706" fill-opacity=".12" stroke="#d97706"/>
+<text x="255" y="100" font-size="11">GDB 处理事件</text><text x="255" y="114" font-size="10">Parent 可能暂停</text>
+<rect x="195" y="135" width="120" height="30" rx="5" fill="#16a34a" fill-opacity=".12" stroke="#16a34a"/>
+<text x="255" y="154" font-size="12">Child 输出</text>
+<rect x="195" y="180" width="120" height="30" rx="5" fill="#3b82f6" fill-opacity=".12" stroke="#3b82f6"/>
+<text x="255" y="199" font-size="12">Parent 输出</text>
+</svg>

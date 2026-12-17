@@ -1,0 +1,24 @@
+<svg viewBox="0 0 340 245" width="510" height="367.5" color="#192f45" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title>父进程先调用 wait 的一种时序</title>
+<rect width="340" height="245" rx="8" fill="white"/>
+<text x="110" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#3b82f6">Parent</text>
+<text x="260" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#16a34a">Child</text>
+<path d="M22 35 V220 l-4 -7 m4 7 l4 -7" stroke="currentColor" fill="none" opacity=".5" />
+<text x="12" y="125" transform="rotate(-90 12 125)" font-size="11" fill="currentColor">Time</text>
+<rect x="52" y="34" width="116" height="30" rx="5" fill="#3b82f6" fill-opacity=".12" stroke="#3b82f6" />
+<text x="110" y="53" text-anchor="middle" font-size="12" fill="currentColor">fork()</text>
+<path d="M168 49 H260 V77" stroke="currentColor" fill="none" stroke-dasharray="4 3" />
+<rect x="52" y="77" width="116" height="30" rx="5" fill="#3b82f6" fill-opacity=".12" stroke="#3b82f6" />
+<text x="110" y="96" text-anchor="middle" font-size="12" fill="currentColor">wait(NULL)</text>
+<rect x="200" y="77" width="120" height="30" rx="5" fill="#16a34a" fill-opacity=".12" stroke="#16a34a" />
+<text x="260" y="96" text-anchor="middle" font-size="12" fill="currentColor">打印 Child</text>
+<rect x="52" y="107" width="116" height="73" rx="3" fill="#888888" fill-opacity=".1" stroke="#888888" stroke-dasharray="4 3" />
+<text x="110" y="140" text-anchor="middle" font-size="12" fill="currentColor">Blocked</text>
+<text x="110" y="157" text-anchor="middle" font-size="11" fill="currentColor">等待子进程</text>
+<path d="M260 107 V133" stroke="#16a34a" />
+<rect x="200" y="133" width="120" height="30" rx="5" fill="#16a34a" fill-opacity=".12" stroke="#16a34a" />
+<text x="260" y="152" text-anchor="middle" font-size="12" fill="currentColor">子进程退出</text>
+<path d="M200 148 L168 180" stroke="#16a34a" fill="none" stroke-dasharray="4 3" />
+<rect x="52" y="190" width="116" height="32" rx="5" fill="#3b82f6" fill-opacity=".12" stroke="#3b82f6" />
+<text x="110" y="210" text-anchor="middle" font-size="12" fill="currentColor">打印 Parent</text>
+</svg>
