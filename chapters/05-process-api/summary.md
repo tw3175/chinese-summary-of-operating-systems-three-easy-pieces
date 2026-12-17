@@ -90,10 +90,16 @@ int main() {
 int main() {
     int rc = fork();
 
-    if (rc == 0) {
+    if (rc < 0) {
+        perror("fork");
+        return 1;
+    } else if (rc == 0) {
         printf("Child\n");
-    } else if (rc > 0) {
-        wait(NULL);
+    } else {
+        if (wait(NULL) == -1) {
+            perror("wait");
+            return 1;
+        }
         printf("Parent\n");
     }
 
@@ -110,16 +116,38 @@ Child
 Parent
 ```
 
-`wait()` 使父进程等待子进程结束，并回收子进程的退出状态等信息。
+#### 1. `wait(NULL)` 中的 `NULL` 是什么意思？
 
-#### 易错点：父进程先运行，能先打印 Parent 吗？
+```c
+#include <sys/wait.h>
+pid_t wait(int *status);
+```
 
-以本例为准，假设只有一个子进程，`fork()` 和 `wait(NULL)` 都成功，子进程正常打印并退出。
+**`NULL` 表示不接收子进程的退出状态。** 父进程仍会等待并回收子进程。
 
-- **父进程先运行**时，它可以先进入 `wait(NULL)`。如果子进程还没退出，父进程就阻塞在这里。
-- **子进程先退出**时，父进程调用 `wait(NULL)` 可以立即回收它，无须再阻塞。
+| 写法 | 等待哪个子进程 | 是否保存退出状态 |
+| --- | --- | --- |
+| `wait(NULL)` | 任意一个子进程 | 否 |
+| `wait(&status)` | 任意一个子进程 | 是，写入 `int status` |
+| `waitpid(rc, NULL, 0)` | PID 为 `rc` 的子进程（`rc > 0`） | 否 |
 
-两条路径都满足 **子进程打印并退出 → 父进程的 `wait()` 成功返回 → 父进程打印**。所以，父进程完全可能先运行、后打印。
+以上三种调用成功时返回**被回收的子进程 PID**，失败时返回 `-1`。返回值和退出状态是两回事。
+
+#### 2. 父进程阻塞时，Context 发生了什么？
+
+假设父进程先调用 `wait(NULL)`，此时唯一的子进程还没退出。结合[第 4 章的进程状态与内核上下文](../04-process/summary.md)，可以分三步看。
+
+1. **Running → Blocked**　父进程进入内核，发现子进程尚未退出，于是阻塞。切换出去时，内核保存父进程的 Kernel Context，CPU 可以执行其他就绪进程。
+2. **Blocked → Ready**　子进程打印 `Child` 后退出，内核唤醒父进程。**被唤醒只表示可以运行**，父进程仍需等待调度。
+3. **Ready → Running**　父进程再次获得 CPU，恢复 Kernel Context，从内核中暂停的位置继续执行。回收子进程后，`wait()` 返回用户态，父进程打印 `Parent`。
+
+阻塞期间，父进程不占用 CPU 反复检查子进程是否退出，因此没有忙等待（Busy Waiting）。如果子进程在父进程调用 `wait()` 前已经退出，父进程可以直接回收它，无须阻塞。
+
+#### 3. 易错点：父进程先运行，能先打印 Parent 吗？
+
+**父进程可以先运行，但在这个例子中只能后打印。** `wait()` 约束的是打印语句的执行顺序，父子进程谁先获得 CPU 仍由调度器决定。
+
+[重复 1,000 次实验](fork-lab.md)时，若每次系统调用成功、子进程正常打印并退出，预期首行统计为 `1000 Child`。5.1 展示了输出顺序的**非确定性（Non-determinism）**，这里通过 `wait()` 实现了**进程同步（Process Synchronization）**。
 
 **考题变式**　把 `wait(NULL)` 移到 `printf("Parent\n");` 后面，还能保证先看到 `Child` 吗？不能。父进程在等待之前就可能已经打印了 `Parent`。
 
