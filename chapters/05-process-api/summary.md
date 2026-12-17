@@ -263,6 +263,8 @@ int main() {
 
 记后缀就能读懂函数名。**l** 表示 list，**v** 表示 vector，**p** 表示当文件名中没有 `/` 时搜索 `PATH`，**e** 表示显式传入环境数组。`execvpe()` 搜索时取调用者环境中的 `PATH`。详见 [exec(3)](https://man7.org/linux/man-pages/man3/exec.3.html)。
 
+[p3 实验：为什么 `execvp(args[0], args)` 看起来传了两次 `wc`？](cpu-api-lab.md#execvp-args)
+
 #### 2. 把 `fork()`、`execvp()` 和 `waitpid()` 串起来
 
 | 调用 | 成功时发生了什么 | 后续执行位置 |
@@ -615,7 +617,7 @@ man -a fork       # 依次打开本机所有匹配页
 
 这一章的代码最好全部亲手编写、编译和运行，而不是仅仅阅读。它是从操作系统理论走向 Linux C 系统编程的第一步。
 
-下一章：[Chapter 6 — Limited Direct Execution（受限直接执行）](https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf)，将正式进入用户态、内核态、Trap、System Call、Context Switch 等核心机制。
+下一章：[Chapter 6 — Limited Direct Execution（受限直接执行）](../06-limited-direct-execution/summary.md)，将正式进入用户态、内核态、Trap、System Call、Context Switch 等核心机制。
 
 ---
 
