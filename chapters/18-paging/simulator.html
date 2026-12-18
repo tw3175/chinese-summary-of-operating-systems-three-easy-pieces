@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分页实验</title><style>body{max-width:690px;margin:5vh auto;padding:0 5%;font:17px/1.8 system-ui;color:#17354c}select{font:inherit}label{display:block;margin:10px 0}input{width:100%;accent-color:teal}output{display:block;background:#eef6f8;padding:16px;white-space:pre-wrap;font-variant-numeric:tabular-nums}b{color:#087469}</style>
+<h1>分页实验</h1><h2>01　页号替换</h2>每页 16 B，页表依次为 3、7、5、2。绿色部分是页内偏移。
+<label>虚拟地址（0–63）<input type=range min=0 max=63 value=21></label><output></output>
+<h2>02　完整线性页表</h2><label>虚拟地址位数 <select><option>32</option><option>48</option><option>64</option></select></label>
+<label>页大小 <select><option value=10>1 KiB</option><option value=12 selected>4 KiB</option><option value=21>2 MiB</option></select></label>
+<label>每项字节数 <select><option>4</option><option>8</option></select></label><output></output>按全部虚拟页都分配页表项计算，仅用于估算理论开销。
+<script>
+const [v,m,n,e]=document.querySelectorAll('input,select'),[a,b]=document.querySelectorAll('output')
+function render(){
+ const x=+v.value,i=x>>4,j=[3,7,5,2][i],o=x%16,low=' | <b>'+o.toString(2).padStart(4,'0')+'</b>'
+ a.innerHTML='VA '+x+' = '+i.toString(2).padStart(2,'0')+low+'\n页表['+i+'] = '+j+'，偏移 '+o+'\nPA '+(j*16+o)+' = '+j.toString(2).padStart(3,'0')+low+'\n'+j+' × 16 + '+o+' = '+(j*16+o)+' B'
+ const k=m.value-n.value,z=k+Math.log2(+e.value),u=Math.floor(z/10)
+ b.textContent='VPN '+k+' 位 · Offset '+n.value+' 位\n2^'+k+' 项 × '+e.value+' B = '+2**(z%10)+' '+['B','KiB','MiB','GiB','TiB','PiB','EiB'][u]
+}
+document.oninput=render
+render()
+</script></html>
