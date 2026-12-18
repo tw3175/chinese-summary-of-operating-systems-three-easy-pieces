@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>负载均衡实验</title>
+<style>body{max-width:680px;margin:6vh auto;padding:0 5%;font:17px/1.8 system-ui;color:#18324a}button{padding:10px;background:#125975;color:white;border:0;border-radius:6px;margin:4px}div{display:grid;grid-template-columns:repeat(4,1fr);background:#edf2f5;gap:3px;min-height:52px}span{background:#a2e3d6;text-align:center;line-height:52px}output{display:block;margin-top:2em;font-weight:bold}</style>
+<h1>双 CPU 负载均衡</h1>每个任务运行 10 ms，开始前分配任务。忽略切换和迁移开销。每格 10 ms，灰色表示空闲。<p>
+<button onclick="show(0)">重置</button><button onclick="show(1)">迁移 D</button><button onclick="show(2)">迁移 C、D</button>
+<h3>CPU 0</h3><div></div><h3>CPU 1</h3><div></div><output></output>
+<script>
+function show(n){
+ const jobs='ABCD',time=(4-n)*10
+ document.querySelectorAll('div').forEach((row,i)=>{
+  row.style.gridTemplateColumns='repeat('+(4-n)+',1fr)'
+  row.innerHTML=Array.from(i?jobs.slice(4-n):jobs.slice(0,4-n),x=>'<span>'+x+'</span>').join('')
+ })
+ document.querySelector('output').textContent='全部完成 '+time+' ms · 整体利用率 40 ÷ (2 × '+time+') = '+(2000/time).toFixed(2)+'%'
+}
+show(0)
+</script></html>
