@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>地址转换实验</title><style>body{max-width:620px;margin:8vh auto;padding:0 5%;font:17px/1.8 system-ui;color:#163550}select,input{font:inherit;accent-color:teal}input{width:100%}output{display:block;padding:20px;background:#e1f4f4;border-radius:10px}</style><h1>地址转换 · Base + VA</h1><label>进程与基址 <select><option value="320">A · 320 KiB</option><option value="192">B · 192 KiB</option><option value="64">C · 64 KiB</option></select></label><p>地址空间大小为 16 KiB。试试最右端，观察第一个越界地址。</p><label>虚拟地址（字节）<input type=range min=0 max=16384 value=1024></label><output></output><script>
+const base=document.querySelector('select'),va=document.querySelector('input')
+function render(){
+ const b=base.value*1024,v=Number(va.value)
+ document.querySelector('output').textContent=v>=16384?'VA = 16384 B，越界。合法范围为 0–16383 B。':'PA = '+b+' + '+v+' = '+(b+v)+' B'
+}
+base.onchange=va.oninput=render
+render()
+</script></html>
