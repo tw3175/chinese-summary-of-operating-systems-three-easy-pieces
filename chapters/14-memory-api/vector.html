@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vector 扩容实验</title>
+<style>body{max-width:700px;margin:7vh auto;padding:0 5%;font:17px/1.8 system-ui;color:#17334d}input{width:100%;accent-color:#077969}button{padding:10px 18px;background:#185371;border:0;color:white;border-radius:6px;margin:8px 6px 18px 0}button:disabled{opacity:.4}section{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}span{background:#dce5ec;text-align:center;padding:6px 0}b{color:white;background:#05766b;display:block;margin:-6px 0;padding:6px 0}output{display:block;font-weight:bold;margin:12px 0}</style>
+<h1>Vector · 倍增扩容</h1>假设每个 int 占 4 字节。拖动滑块可重建插入前 n 个元素后的状态。
+<label>元素个数<input type=range min=0 max=32 value=5></label>
+<button onclick="show(+slider.value+1)">push_back()</button><button onclick="show(0)">重置</button>
+<output></output><section></section><p>绿色为已写入的值，灰色为已申请但未使用的空间。观察第 9 次插入，容量从 8 增至 16，申请量随之翻倍。实际 realloc 可能移动整个数组。</p>
+<script>
+const slider=document.querySelector('input')
+function show(n){
+ slider.value=n
+ let cap=0
+ while(cap<n)cap=cap?cap*2:1
+ document.querySelector('button').disabled=n>=32
+ document.querySelector('output').textContent='size = '+n+' · capacity = '+cap+' · 申请 '+4*cap+' B · 预留 '+4*(cap-n)+' B'
+ document.querySelector('section').innerHTML=Array.from({length:cap},(_,i)=>'<span>'+(i<n?'<b>'+i+'</b>':'—')+'</span>').join('')
+}
+slider.oninput=()=>show(+slider.value)
+show(5)
+</script></html>

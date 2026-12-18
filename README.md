@@ -10,6 +10,7 @@
 | 第 9 章 | [Scheduling: Proportional Share（比例份额调度）](chapters/09-proportional-share/summary.md) | Lottery、Stride、经典 CFS、[交互实验](chapters/09-proportional-share/simulator.html) |
 | 第 10 章 | [Multiprocessor Scheduling（多处理器调度）](chapters/10-multiprocessor-scheduling/summary.md) | 缓存一致性、同步、SQMS、MQMS、[Linux 调度器详解](chapters/10-multiprocessor-scheduling/linux-schedulers.md)、[负载均衡实验](chapters/10-multiprocessor-scheduling/simulator.html) |
 | 第 13 章 | [The Abstraction: Address Spaces（地址空间）](chapters/13-address-spaces/summary.md) | ASLR、[地址转换模拟器](chapters/13-address-spaces/simulator.html)、[memory-user.c 实验讲义](chapters/13-address-spaces/lab.md) |
+| 第 14 章 | [Interlude: Memory API（内存管理接口）](chapters/14-memory-api/summary.md) | [Q1–Q9 作业](chapters/14-memory-api/homework.md)、[底层分配机制](chapters/14-memory-api/allocator.md)、[Vector 扩容实验](chapters/14-memory-api/vector.html) |
 
 ### 第 5 章实验
 
