@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TLB 实验</title>
+<style>body{max-width:740px;margin:4vh auto;padding:0 5%;font:16px/1.8 system-ui;color:#18324a}input,select,button{font:inherit;max-width:130px;accent-color:teal}button{background:#135970;color:white;padding:6px 14px;border:none;border-radius:5px}output{display:block;padding:12px;background:#e6f5f3;margin:14px 0;border-radius:6px}label{display:inline-block;margin-right:12px}</style>
+<h1>TLB 交互实验</h1>
+<h2>01　地址转换 · 4 KiB 页</h2>
+<label>VA <input type=number required min=0 max=4294967295 value=4660></label><label>PFN <input type=number required min=0 max=1048575 value=7></label><select aria-label="命中状态"><option>Hit</option><option>Miss</option></select><output></output>
+<h2>02　同一 VPN，不同地址空间</h2><select aria-label="进程"><option>1</option><option>2</option></select> 号进程<output></output>
+<h2>03　LRU · 4 个表项</h2>循环访问 1 → 2 → 3 → 4 → 5。队列从最久未用到最近访问排列。<p><button onclick="step(0)">重置</button> <button onclick="step(n-1)">上一步</button> <button onclick="step(n+1)">下一步</button><output></output>
+<h2>04　覆盖范围</h2><select aria-label="表项数"><option>32</option><option selected>64</option><option>128</option><option>512</option></select> 项 × <select aria-label="页大小"><option value=4>4 KiB</option><option value=2048>2 MiB</option><option value=1048576>1 GiB</option></select><output></output>
+<h2>05　有效访问时间</h2><label>命中率 <input type=range value=99></label><label>内存 <input type=range min=20 max=200 step=10 value=100></label><label>TLB <input type=range min=1 max=20 value=1></label><output></output>
+<script>
+let n=0
+const [v,f,hit,id,count,size,h,m,t]=document.querySelectorAll('input,select'),[a,b,c,d,e]=document.querySelectorAll('output')
+function step(k){
+ n=Math.max(0,Math.min(k,1000))
+ let q=[],miss=0
+ for(let j=0;j<n;j++){
+ const x=j%5+1
+ if(!q.includes(x))miss++
+ q=q.filter(y=>y!==x);q.push(x);if(q.length>4)q.shift()
+ }
+ c.textContent='第 '+n+' 步　['+q.join(' → ')+']　Miss '+miss+' 次　命中率 '+(n?100*(n-miss)/n+'%':'—')
+}
+function render(){
+ const x=Number(v.value),o=x%4096,k=count.value*size.value
+ a.textContent=v.checkValidity()&&f.checkValidity()?'VPN '+Math.floor(x/4096)+' · Offset '+o+' · '+(hit.value==='Hit'?'直接取 PFN':'查页表并回填')+' → PA '+(f.value*4096+o):'请填写范围内的非负整数'
+ b.textContent='ASID '+id.value+' + VPN 10 → PFN '+(id.value==='1'?100:170)
+ d.textContent=k>=1048576?k/1048576+' GiB':k>=1024?k/1024+' MiB':k+' KiB'
+ e.textContent='h = '+h.value+'%　m = '+m.value+' ns　t = '+t.value+' ns　EAT = '+(+t.value+(2-h.value/100)*m.value).toFixed(2)+' ns'
+}
+document.oninput=render
+step(0);render()
+</script></html>
