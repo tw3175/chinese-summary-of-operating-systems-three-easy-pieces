@@ -7,6 +7,7 @@
 | 第 6 章 | [Mechanism: Limited Direct Execution（受限直接执行）](chapters/06-limited-direct-execution/summary.md) | 特权级、系统调用、时钟中断、上下文切换 |
 | 第 7 章 | [Scheduling: Introduction（CPU 调度导论）](chapters/07-scheduling/summary.md) | FIFO、SJF、STCF、RR、I/O 重叠、[调度模拟器](chapters/07-scheduling/simulator.html) |
 | 第 8 章 | [Scheduling: The Multi-Level Feedback Queue（多级反馈队列）](chapters/08-mlfq/summary.md) | 五条规则、抢占时间线、累计配额、优先级提升、`mlfq.py` 实验 |
+| 第 9 章 | [Scheduling: Proportional Share（比例份额调度）](chapters/09-proportional-share/summary.md) | Lottery、Stride、经典 CFS、[交互实验](chapters/09-proportional-share/simulator.html) |
 
 ### 第 5 章实验
 

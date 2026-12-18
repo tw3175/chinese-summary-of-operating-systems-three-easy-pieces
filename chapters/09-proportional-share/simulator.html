@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>比例份额调度实验</title>
+<style>body{max-width:720px;margin:3em auto;padding:0 4%;font:16px/1.8 system-ui;color:#18324a}section{border-top:2px solid #bee1dc;padding-bottom:24px}button{background:#145977;color:white;border:none;padding:8px 14px;border-radius:6px;margin:3px;cursor:pointer}label{display:inline-block;margin-right:1em}output{display:block;background:#eff7fa;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:1em;font-variant-numeric:tabular-nums}input{accent-color:#078375}</style>
+<h1>比例份额调度实验</h1>
+<section><h2>01　Lottery</h2>两进程持续就绪，时间片等长。调节票数会清空历史。<br>
+<label>A 票数 <input type=range min=1 max=100 value=75></label><label>B 票数 <input type=range min=1 max=100 value=25></label><br>
+<button onclick="draw(1)">抽一次</button><button onclick="draw(100)">抽 100 次</button><button onclick="draw(0)">重置</button><output></output></section>
+<section><h2>02　Stride</h2>A、B、C 步长依次为 100、200、40。pass 相同时按字母顺序选。<br>
+<button onclick="step(n-1)">上一步</button><button onclick="step(n+1)">下一步</button><button onclick="step(0)">重置</button><output></output></section>
+<section><h2>03　经典 CFS</h2>周期 48 ms，忽略最小粒度。<br>
+<label>A nice <input type=range min=-20 max=19 value=0></label><label>B nice <input type=range min=-20 max=19 value=5></label><output></output></section>
+<script>
+const [a,b,c,d]=document.querySelectorAll('input'),[lot,str,fair]=document.querySelectorAll('output')
+let total=0,wins=0,last='',n=0
+const pct=x=>(100*x).toFixed(2)+'%'
+function draw(count){
+ if(!count){total=wins=0;last=''}
+ const p=+a.value/(+a.value + +b.value)
+ for(let i=0;i<count;i++){
+  const hit=Math.random()<p
+  total++;wins+=Number(hit);last=(last+(hit?'A':'B')).slice(-40)
+ }
+ lot.textContent='A / B 票数　'+a.value+' / '+b.value+'\n理论份额　'+pct(p)+' / '+pct(1-p)+'\n实际份额（'+total+' 次）　'+(total?pct(wins/total)+' / '+pct(1-wins/total):'—')+'\n最近 40 片　'+last
+}
+function step(k){
+ n=Math.min(8,Math.max(0,k))
+ const p=[0,0,0];let order=''
+ for(let i=0;i<n;i++){const j=p.indexOf(Math.min(...p));p[j]+=[100,200,40][j];order+='ABC'[j]}
+ str.textContent='第 '+n+' / 8 步　'+order+'\n运行后 pass　'+p.join(' / ')
+}
+function calc(){
+ const w=[88761,71755,56483,46273,36291,29154,23254,18705,14949,11916,9548,7620,6100,4904,3906,3121,2501,1991,1586,1277,1024,820,655,526,423,335,272,215,172,137,110,87,70,56,45,36,29,23,18,15]
+ const sum=w[20+Number(c.value)]+w[20+Number(d.value)]
+ fair.textContent=[c,d].map((x,i)=>{const weight=w[20+Number(x.value)],p=weight/sum;return 'AB'[i]+'　nice '+x.value+'　权重 '+weight+'　'+pct(p)+'　'+(48*p).toFixed(2)+' ms'}).join('\n')
+}
+a.oninput=b.oninput=()=>draw(0)
+c.oninput=d.oninput=calc
+draw(0);step(0);calc()
+</script></html>
