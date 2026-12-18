@@ -78,6 +78,8 @@ for (int i = 0; i < 1000; i++) {
 
 硬件需要保证不同 CPU 对共享内存的访问符合一致性要求，例如通过 Bus Snooping 及缓存失效机制。
 
+**Cache Hit / Miss**　命中时直接从缓存读取，未命中时需要向下一级请求数据。采用 Write-back 时，修改后的脏缓存行可以暂时比主存更新。在总线嗅探模型中，其他缓存监听一致性事务，可能使旧副本失效，或由持有最新副本的一方提供数据。
+
 ### 10.2 Don't Forget Synchronization（不要忘记同步）
 
 **Cache Coherence 不等于 Thread Safety。**
@@ -127,6 +129,21 @@ spin_unlock(&lock);
 ```
 
 这对于实现内核调度器尤其重要，因为多个 CPU 可能同时操作调度队列。
+
+#### Figure 10.3 · 为什么 List_Pop() 要加锁？
+
+多核能让多个线程并行运行。同一进程中的线程各有自己的栈，但能访问同一个堆和链表。下面用伪代码重现教材中的关键步骤。
+
+~~~c
+node_t *first = head;       // 各线程的局部指针可能指向同一个节点
+if (!first) return NULL;    // 空表检查也必须受保护
+head = first->next;         // 修改共享表头
+void *data = first->data;   // 取出载荷指针
+free(first);                // 释放节点
+return data;
+~~~
+
+若两个线程都在对方更新表头前读到节点 A，又都在释放前取完数据，就可能对 A 调用两次 `free`（Double Free）。若一个线程先释放，另一个再读 A，就会访问已释放的内存。用同一把锁保护检查、读取和摘链，空表返回前也要解锁。确认节点只归当前线程所有后，才可在锁外释放。
 
 ### 10.3 Cache Affinity（缓存亲和性）
 
@@ -218,7 +235,23 @@ A 第一次在 CPU 0 运行，下一次就到了 CPU 1。共享队列可能让�
 - Cache Affinity：避免不必要的迁移。
 - Scheduling Overhead：减少调度和同步开销。
 
+#### 满负载时仍可能不公平
+
+两个 CPU 上有三个等权、始终就绪的任务。CPU 0 轮转 A、B，CPU 1 独占给 C。两颗 CPU 都满载，但 A、B、C 各得到 0.5、0.5、1 颗 CPU 的算力。理想份额是每个任务 2/3 颗 CPU。
+
+| 等长时段 | CPU 0 | CPU 1 | 等待 |
+| --- | --- | --- | --- |
+| 1 | A | B | C |
+| 2 | A | C | B |
+| 3 | B | C | A |
+
+重复上表能均分 CPU 时间，但 B 频繁迁移，A、C 保留了缓存亲和性。这就是 **Affinity Fairness** 的问题。轮换承担迁移的任务可以分摊代价。工作窃取检查太勤会增加锁竞争，太少又会让空闲 CPU 更晚发现积压。
+
 ### 10.6 Linux Multiprocessor Schedulers
+
+[详解 O(1)、经典 CFS、BFS 与 EEVDF](linux-schedulers.md) · [双数组轮换与 CFS 权重实验](linux-lab.html)
+
+先看任务在哪个队列，再看队列里谁先运行。O(1) 和经典 CFS 都使用每 CPU 队列，前者找最高非空优先级，后者比较虚拟运行时间。BFS 让多个 CPU 共享一个队列，选择普通任务时考虑虚拟截止时间。
 
 教材介绍了三种具有代表性的 Linux 调度器。
 

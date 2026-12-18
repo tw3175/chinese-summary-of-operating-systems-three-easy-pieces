@@ -8,7 +8,7 @@
 | 第 7 章 | [Scheduling: Introduction（CPU 调度导论）](chapters/07-scheduling/summary.md) | FIFO、SJF、STCF、RR、I/O 重叠、[调度模拟器](chapters/07-scheduling/simulator.html) |
 | 第 8 章 | [Scheduling: The Multi-Level Feedback Queue（多级反馈队列）](chapters/08-mlfq/summary.md) | 五条规则、抢占时间线、累计配额、优先级提升、`mlfq.py` 实验 |
 | 第 9 章 | [Scheduling: Proportional Share（比例份额调度）](chapters/09-proportional-share/summary.md) | Lottery、Stride、经典 CFS、[交互实验](chapters/09-proportional-share/simulator.html) |
-| 第 10 章 | [Multiprocessor Scheduling（多处理器调度）](chapters/10-multiprocessor-scheduling/summary.md) | 缓存一致性、同步、SQMS、MQMS、[负载均衡实验](chapters/10-multiprocessor-scheduling/simulator.html) |
+| 第 10 章 | [Multiprocessor Scheduling（多处理器调度）](chapters/10-multiprocessor-scheduling/summary.md) | 缓存一致性、同步、SQMS、MQMS、[Linux 调度器详解](chapters/10-multiprocessor-scheduling/linux-schedulers.md)、[负载均衡实验](chapters/10-multiprocessor-scheduling/simulator.html) |
 
 ### 第 5 章实验
 

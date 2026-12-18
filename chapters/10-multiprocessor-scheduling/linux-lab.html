@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linux 调度实验</title>
+<style>body{max-width:720px;margin:4vh auto;padding:0 5%;font:16px/1.8 system-ui;color:#15314b}button{background:#125975;color:white;border:none;border-radius:6px;padding:10px;margin:4px}output{display:block;background:#edf6f8;padding:16px;white-space:pre-wrap;font-variant-numeric:tabular-nums}input{accent-color:#008080;width:55%}</style>
+<h1>Linux 调度实验</h1><h2>O(1) · 双数组轮换</h2>三个同优先级任务，每个时间片 10 ms。
+<output></output><button onclick="step(i-1)">上一步</button><button onclick="step(i+1)">下一步</button><button onclick="step(0)">重置</button>
+<h2>经典 CFS · 权重与虚拟时间</h2>同组任务在一个逻辑 CPU 上持续竞争。比较各自实际运行 10 ms 后的虚拟时间增量。<p>
+<label>A nice <input type=range min=-20 max=19 value=0></label><br><label>B nice <input type=range min=-20 max=19 value=5></label></p>
+<output></output><button onclick="a.value=0;b.value=5;calc()">重置</button>
+<script>
+const [a,b]=document.querySelectorAll('input'),[q,r]=document.querySelectorAll('output')
+let i=0
+function step(k){
+ i=Math.max(0,Math.min(4,k))
+ const j=i%4
+ q.textContent=Math.min(i,3)*10+' ms　'+['初始','A 用完时间片','B 用完时间片','C 用完时间片','交换指针'][i]+'\nActive　'+('ABC'.slice(j)||'空')+'\nExpired　'+('ABC'.slice(0,j)||'空')
+}
+function calc(){
+ const w=[88761,71755,56483,46273,36291,29154,23254,18705,14949,11916,9548,7620,6100,4904,3906,3121,2501,1991,1586,1277,1024,820,655,526,423,335,272,215,172,137,110,87,70,56,45,36,29,23,18,15]
+ const sum=w[20+Number(a.value)]+w[20+Number(b.value)]
+ r.textContent=[a,b].map((x,k)=>{const v=w[20+Number(x.value)];return 'AB'[k]+'　nice '+x.value+'　权重 '+v+'　份额 '+(100*v/sum).toFixed(2)+'%　Δvruntime '+(10240/v).toFixed(2)+' ms'}).join('\n')
+}
+a.oninput=b.oninput=calc
+step(0);calc()
+</script></html>
