@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分段地址转换实验</title><style>body{font:17px/1.8 system-ui;color:#163550;max-width:700px;margin:5vh auto;padding:0 5%}input,select,button{font:inherit}input[type=range]{width:100%;accent-color:#087968}button{margin:4px;padding:4px 10px;background:#185371;color:white;border:0;border-radius:6px}output{display:block;white-space:pre-wrap;background:#edf6f8;padding:18px;border-radius:8px;margin:16px 0;font-variant-numeric:tabular-nums}</style>
+<h1>分段地址转换</h1>14 位虚拟地址 · 高 2 位选段 · 低 12 位给出原始偏移
+<p><label>VA（字节） <input type=number min=0 max=16383 required value=4200></label> <select aria-label="访问类型"><option value=R>读</option><option value=W>写</option><option value=X>执行</option></select></p>
+<input aria-label="调节虚拟地址" type=range min=0 max=16383 value=4200>
+<div><button onclick="show(100)">100</button><button onclick="show(4200)">4200</button><button onclick="show(8192)">8192</button><button onclick="show(14335)">14335</button><button onclick="show(14336)">14336</button><button onclick="show(15360)">15360</button><button onclick="show(16383)">16383</button></div>
+<output></output>先对比 14335 和 14336，再试试写入地址 100。前一组检验栈的下界，后一组检验代码段的权限。
+<script>
+function translate(v,op){
+ const id=v>>12,raw=v&4095
+ const [name,base,size,rights]=[['Code',32768,2048,'RX'],['Heap',34816,3072,'RW'],['Unused',0,0,''],['Stack',28672,2048,'RW']][id]
+ const offset=id===3?raw-4096:raw
+ const valid=id===3?offset>=-size:offset<size
+ const error=id===2?'段号未使用':!valid?'段越界':!rights.includes(op)?'权限不足':''
+ return {name,base,size,rights,raw,offset,error,pa:error?null:base+offset}
+}
+const [num,slider]=document.querySelectorAll('input'),mode=document.querySelector('select'),out=document.querySelector('output')
+function show(v){
+ if(!Number.isInteger(v)||v<0||v>16383){out.textContent='输入 0 到 16383 的整数';return}
+ num.value=slider.value=v
+ const t=translate(v,mode.value),bits=v.toString(2).padStart(14,'0')
+ out.textContent=bits.slice(0,2)+' | '+bits.slice(2)+'　'+t.name+' '+t.rights+'\n原始偏移 '+t.raw+' B'+(t.name==='Stack'?' − 4096 B = '+t.offset+' B':'')+'\n基址 '+t.base+' B　界限 '+t.size+' B\n'+(t.error||'PA = '+t.base+' + ('+t.offset+') = '+t.pa+' B')
+}
+num.oninput=mode.onchange=()=>show(num.valueAsNumber)
+slider.oninput=()=>show(slider.valueAsNumber)
+show(4200)
+</script></html>
