@@ -12,6 +12,7 @@
 | 第 13 章 | [The Abstraction: Address Spaces（地址空间）](chapters/13-address-spaces/summary.md) | ASLR、[地址转换模拟器](chapters/13-address-spaces/simulator.html)、[memory-user.c 实验讲义](chapters/13-address-spaces/lab.md) |
 | 第 14 章 | [Interlude: Memory API（内存管理接口）](chapters/14-memory-api/summary.md) | [Q1–Q9 作业](chapters/14-memory-api/homework.md)、[底层分配机制](chapters/14-memory-api/allocator.md)、[Vector 扩容实验](chapters/14-memory-api/vector.html) |
 | 第 16 章 | [Segmentation（分段机制）](chapters/16-segmentation/summary.md) | 栈的负偏移、权限保护、外部碎片、[地址转换实验](chapters/16-segmentation/simulator.html) |
+| 第 17 章 | [Free-Space Management（空闲空间管理）](chapters/17-free-space/summary.md) | Header、空闲链表、伙伴系统、[分配策略实验](chapters/17-free-space/simulator.html) |
 
 ### 第 5 章实验
 

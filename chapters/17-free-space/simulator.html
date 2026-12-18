@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>空闲空间实验</title><style>body{max-width:700px;margin:5vh auto;padding:0 5%;font:17px/1.8 system-ui;color:#163550}input{accent-color:teal}select,button{font:inherit}div{display:flex;gap:3px;margin:12px 0}span{background:#a5e1ce;text-align:center;padding:10px 0}span.used{background:#cbd5df}output{display:block;color:#135a5a}</style>
+<h1>空闲空间实验</h1>单位为字节，忽略头部与对齐。灰色为已分配，绿色为空闲。
+<h2>分割</h2><label>请求量 <input type=range min=10 max=90 step=5 value=30></label><div></div>
+<h2>相邻块合并</h2><label><input type=checkbox>释放中间块并合并</label><div></div><output></output>
+<h2>分配策略</h2>链表顺序为 10 → 30 → 20 → 40。Next Fit 从第四块开始。每次调整都从原始链表重新计算。<p>
+<select aria-label="策略"><option>Best</option><option>Worst</option><option>First</option><option>Next</option></select>
+<label>请求量 <input type=range min=5 max=45 step=5 value=15></label><output></output>
+<script>
+const [split,merge,req]=document.querySelectorAll('input'),[a,b]=document.querySelectorAll('div'),[x,y]=document.querySelectorAll('output'),policy=document.querySelector('select')
+function block(n,used=false){return '<span class="'+(used?'used':'')+'" style="flex:'+n+'">'+n+'</span>'}
+function render(){
+ a.innerHTML=block(+split.value,true)+block(100-split.value)
+ b.innerHTML=merge.checked?block(30):block(10)+block(10,true)+block(10)
+ x.textContent=merge.checked?'连续 30 B，可以分配 15 B':'最大连续块 10 B，无法分配 15 B'
+ const n=+req.value, sizes=[10,30,20,40],order={Best:[0,2,1,3],Worst:[3,1,2,0],First:[0,1,2,3],Next:[3,0,1,2]}
+ const i=order[policy.value].find(j=>sizes[j]>=n)
+ y.textContent='请求 '+n+' B · '+(i===undefined?'分配失败':'选中第 '+(i+1)+' 块（'+sizes[i]+' B），剩余 '+(sizes[i]-n)+' B')
+}
+document.oninput=render
+render()
+</script></html>
