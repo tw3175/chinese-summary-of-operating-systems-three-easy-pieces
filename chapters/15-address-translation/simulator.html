@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>动态重定位实验</title>
+<style>body{max-width:700px;margin:5vh auto;padding:0 5%;font:17px/1.8 system-ui;color:#163550}label{display:block;margin:12px 0}input{width:100%;accent-color:#087969}button{font:inherit;padding:5px 12px;background:#185371;color:white;border:0;border-radius:6px}div{background:#e2eaf0;height:30px;position:relative;margin:12px 0}span{background:#38aa95;display:block;height:100%}i{position:absolute;top:-5px;height:40px;border-left:3px solid #102743}output{display:block;background:#eff6fa;padding:14px}</style>
+<h1>动态重定位实验</h1>物理内存共 64 KB。绿色区域归当前进程使用，竖线标出转换后的地址。
+<label>Base · <b></b><input type=range min=0 max=48 step=4 value=32></label>
+<label>Bounds · <b></b><input type=range min=4 max=16 step=4 value=16></label>
+<label>VA · <b></b><input type=range min=0 max=24 value=15></label>
+<div><span></span><i></i></div><output></output>
+<h2>切换进程</h2>固定 VA = 2 KB、Bounds = 16 KB，比较不同进程的物理地址。<p>
+<button onclick="preset(16,2)">进程 A</button> <button onclick="preset(48,2)">进程 B</button> <button onclick="preset(32,15)">恢复例题</button>
+<script>
+const sliders=document.querySelectorAll('input'),labels=document.querySelectorAll('b'),bar=document.querySelector('span'),mark=document.querySelector('i'),result=document.querySelector('output')
+function preset(base,va){[base,16,va].forEach((x,i)=>sliders[i].value=x);render()}
+function render(){
+ const [b,l,v]=Array.from(sliders,(x,i)=>{labels[i].textContent=x.value+' KB';return +x.value})
+ bar.style.marginLeft=b/64*100+'%';bar.style.width=l/64*100+'%'
+ mark.hidden=v>=l;mark.style.left=(v<l?(b+v)/64*100:0)+'%'
+ result.textContent=v>=l?'越界：'+v+' ≥ '+l+'，触发保护异常。':'合法：'+v+' < '+l+'，PA = '+b+' + '+v+' = '+(b+v)+' KB（'+(b+v)*1024+' B）'
+}
+document.oninput=render;render()
+</script></html>
