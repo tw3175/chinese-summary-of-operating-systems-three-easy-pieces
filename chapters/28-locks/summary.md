@@ -279,7 +279,7 @@ void lock(lock_t *l) {
 
 ## 28.9 Compare-And-Swap（比较并交换）
 
-简称 CAS，是非常重要的原子操作。
+**先看返回值。** 本节伪代码返回操作前的旧值。分享中的 `sete` 版本返回成功标志，两个版本的自旋条件正好相反。详见 [CAS 与 x86 内联汇编](cas.md)。
 
 ```c
 int CompareAndSwap(int *ptr, int expected, int new_value) {
