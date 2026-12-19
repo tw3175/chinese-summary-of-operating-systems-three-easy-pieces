@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>互斥锁实验</title>
+<style>body{max-width:640px;margin:7vh auto;padding:20px;background:#f1f6fa;color:#143047;font:17px/1.7 system-ui}main{background:white;padding:6%;border-radius:20px}input[type=range],progress{width:100%;accent-color:#097966}b{float:right}section{margin-top:22px;border-top:1px solid #ddd;padding-top:12px}small{color:#486580}</style>
+<main><small>OSTEP / 27　线程 API</small><h2>锁被占用时，Worker 会等多久？</h2>
+<label>Main 持锁时间 <b id=a></b><input id=h type=range min=1 max=10 value=5></label>
+<label>Worker 等待上限 <b id=b></b><input id=t type=range min=1 max=10 value=2></label>
+<label><input id=j type=checkbox>Main 先 join，等 Worker 退出才解锁</label>
+<section id=r aria-live=polite></section><small>三种调用分别独立运行，从第 0 秒开始。每条进度条全长 10 秒，忽略调度开销。Worker 尝试一次后即退出，成功时先解锁。</small></main>
+<script>
+function draw(){
+let x=+h.value,y=+t.value,z=j.checked;
+a.textContent=z?'取决于 Worker':x+' 秒';h.disabled=z;b.textContent=y+' 秒';
+function row(name,time,msg){return '<code>'+name+'()</code>　'+msg+'<progress max="10" value="'+time+'"></progress>'}
+r.innerHTML=row('lock',z?10:x,z?'死锁，双方永久等待':x+' 秒后成功')+row('trylock',0,'立即返回 EBUSY')+row('timedlock',z?y:Math.min(x,y),z||x>y?y+' 秒后 ETIMEDOUT':x===y?'解锁与超时同时发生，结果取决于时序':x+' 秒后成功')
+}document.oninput=draw;draw()
+</script></html>
