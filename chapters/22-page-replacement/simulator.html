@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>页面置换实验</title>
+<style>body{max-width:750px;margin:4vh auto;padding:0 5%;font:17px/1.8 system-ui;color:#153550}button,select{font:inherit;margin:4px;padding:5px;border-radius:6px}button{background:#145772;color:white;border:none;padding:6px 12px}output{display:block;background:#e9f5f3;white-space:pre-wrap;padding:14px;margin:12px 0}input{width:100%;accent-color:teal}mark{background:#ffda8a;padding:4px}</style>
+<h1>页面置换实验</h1><h2>01　谁会被淘汰？</h2>
+<select aria-label="访问序列"><option>教材序列</option><option>Belady 异常</option><option>循环扫描</option></select>
+<select aria-label="策略"><option>FIFO</option><option selected>LRU</option><option>OPT</option></select>
+<label>页框<select><option>2</option><option selected>3</option><option>4</option></select></label>
+<p id="stream"></p><output></output>
+<button onclick="step(0)">重置</button><button onclick="step(n-1)">上一步</button><button onclick="step(n+1)">下一步</button><button onclick="step(99)">到结尾</button>
+<p>FIFO 从最早入队开始排列，LRU 从最久未访问开始排列。OPT 同时遇到多个不再使用的页面时，选择最左边的一个。</p>
+<h2>02　Clock 指针扫描</h2>初始指针在 A。遇到 1 就清零并前进，遇到 0 就选为牺牲页。<output></output><button onclick="clock(0)">重置</button><button onclick="clock(j+1)">执行下一步</button>
+<h2>03　AMAT</h2>内存访问 100 ns，每次缺页额外等待 10 ms。
+<label>缺页率（0–10%）<input type=range min=0 max=10 step=0.01 value=0.1></label><output></output>
+<script>
+function trace(seq,policy,cap){
+ let q=[],hits=0
+ return seq.map((page,i)=>{
+  const hit=q.includes(page);let victim=null
+  if(hit){
+   hits++
+   if(policy==='LRU')q=q.filter(x=>x!==page)
+  }else if(q.length===cap){
+   let k=0
+   if(policy==='OPT'){
+    const next=q.map(x=>{const j=seq.indexOf(x,i+1);return j<0?Infinity:j})
+    k=next.indexOf(Math.max(...next))
+   }
+   victim=q.splice(k,1)[0]
+  }
+  if(!hit||policy==='LRU')q.push(page)
+  return {page,hit,victim,hits,frames:q.slice()}
+ })
+}
+const [source,alg,cap]=document.querySelectorAll('select'),[a,b,c]=document.querySelectorAll('output'),rate=document.querySelector('input')
+let n=0,j=0
+function step(k){
+ const seq=[[0,1,2,0,1,3,0,3,1,2,1],[1,2,3,4,1,2,5,1,2,3,4,5],[0,1,2,3,0,1,2,3,0,1,2,3]][source.selectedIndex]
+ n=Math.max(0,Math.min(k,seq.length))
+ const r=trace(seq,alg.value,+cap.value)[n-1]
+ document.querySelector('#stream').innerHTML=seq.map((x,i)=>i===n-1?'<mark>'+x+'</mark>':x).join('　')
+ a.textContent=n?'第 '+n+' 次 · '+(r.hit?'Hit':'Miss')+(r.victim===null?'':' · 淘汰 '+r.victim)+'\n内存 [ '+r.frames.join('  ')+' ]\n命中 '+r.hits+' · 缺页 '+(n-r.hits)+' · 命中率 '+(100*r.hits/n).toFixed(2)+'%':'页框为空，点击下一步'
+}
+function clock(k){
+ j=Math.min(k,3)
+ b.textContent=['A:1　B:1　C:0　D:1　→ 检查 A','A:0　B:1　C:0　D:1　→ 检查 B','A:0　B:0　C:0　D:1　→ 检查 C','淘汰 C，装入 E 并访问。A:0　B:0　E:1　D:1。下次从 D 开始。'][j]
+}
+function calc(){const us=0.1+100*rate.value;c.textContent=rate.value+'% → '+us.toFixed(2)+' μs · '+(us*10).toFixed(1)+' 倍'}
+source.onchange=alg.onchange=cap.onchange=()=>step(n)
+rate.oninput=calc
+step(6);clock(0);calc()
+</script></html>
