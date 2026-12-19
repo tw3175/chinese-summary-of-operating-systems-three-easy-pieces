@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>丢失更新实验</title>
+<style>body{max-width:650px;margin:6vh auto;padding:0 5%;font:17px/1.8 system-ui;color:#163550}button,select{font:inherit;padding:6px}button{background:#135975;color:white;border:none;border-radius:6px}section{display:flex;justify-content:space-around}b,output{display:block;background:#e5f5f3;padding:16px}img{display:block;width:100%}input{width:100%;accent-color:teal}</style>
+<h1>两次自增，为什么只加了 1？</h1><label>执行顺序 <select><option>交错执行</option><option>同一把锁保护读改写</option></select></label><p>从 50 开始，每个线程执行一次 counter++。</p>
+<section><b></b><b></b></section><img src="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20300%2038%22%20width%3D%22600%22%20height%3D%2276%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22white%22%2F%3E%3Cpath%20d%3D%22M75%200%20V15%20H150%20V35%20M225%200%20V15%20H150%22%20stroke%3D%22currentColor%22%20opacity%3D%22.4%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22%20%2F%3E%3Cpath%20d%3D%22M145%2029%20L150%2035%20L155%2029%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20opacity%3D%22.4%22%20%2F%3E%3C%2Fsvg%3E" alt="两个寄存器访问同一内存"><output></output>
+<input type=range min=0 max=6 value=0 aria-label="执行步数"><p></p><button onclick="show(n-1)">上一步</button> <button onclick="show(0)">重置</button> <button onclick="show(n+1)">下一步</button>
+<script>
+const mode=document.querySelector('select'),slider=document.querySelector('input'),labels=document.querySelectorAll('b')
+let n=0
+function show(k){
+ n=Math.min(6,Math.max(0,k));slider.value=n
+ const order=mode.selectedIndex?[0,0,0,1,1,1]:[0,0,1,1,0,1],reg=['—','—'],pc=[0,0]
+ let value=50,msg='尚未执行'
+ for(const t of order.slice(0,n)){
+  const op=pc[t]++
+  if(op===0)reg[t]=value
+  if(op===1)reg[t]++
+  if(op===2)value=reg[t]
+  msg='T'+(t+1)+' '+['读取共享值','在自己的寄存器中加一','写回共享内存'][op]
+ }
+ labels.forEach((x,i)=>x.textContent='T'+(i+1)+' 寄存器 '+reg[i])
+ document.querySelector('output').textContent='共享 counter = '+value
+ document.querySelector('p').textContent=n+'/6　'+msg+(n===6?(value===51?'，丢失一次更新':'，两次更新都保留'):'')
+}
+slider.oninput=()=>show(+slider.value);mode.onchange=()=>show(n);show(0)
+</script></html>
