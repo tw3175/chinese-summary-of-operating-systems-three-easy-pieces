@@ -30,6 +30,7 @@
 | 第 38 章 | [RAID（独立磁盘冗余阵列）](chapters/38-raid/summary.md) | [地址映射、镜像故障、异或恢复与性能计算器](chapters/38-raid/simulator.html) |
 | 第 39 章 | [Files and Directories（文件与目录）](chapters/39-files-and-directories/summary.md) | [偏移、删除与权限实验](chapters/39-files-and-directories/simulator.html)、[WSL 脚本](chapters/39-files-and-directories/fd_demo.py) |
 | 第 40 章 | [File System Implementation（文件系统实现）](chapters/40-file-system-implementation/summary.md) | [复制、链接与挂载](chapters/40-file-system-implementation/lab.md)、[inode、容量和路径实验](chapters/40-file-system-implementation/simulator.html) |
+| 第 41 章 | [Locality and the Fast File System（FFS）](chapters/41-fast-file-system/summary.md) | [碎片化、大文件布局与带宽计算器](chapters/41-fast-file-system/simulator.html) |
 
 ### 第 5 章实验
 

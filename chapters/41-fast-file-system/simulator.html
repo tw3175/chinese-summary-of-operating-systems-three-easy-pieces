@@ -1,0 +1,19 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>FFS 局部性实验</title>
+<style>body{max-width:660px;margin:5vh auto;padding:14px;background:#edf3f7;color:#18334c;font:16px/1.7 system-ui}section{background:white;border-radius:18px;padding:5%;margin:18px 0}button,input{font:inherit;padding:6px;margin:5px;border-radius:7px;border:0;accent-color:#08695d}button{background:#09695e;color:white}button:disabled{opacity:.4}label,output{display:block}output{background:#e4f5f1;padding:12px;margin:10px 0}span{display:inline-block;margin:1%;width:10%;line-height:2.5;text-align:center;background:#e6edf4;border-radius:6px}.E,.F{background:#ffda83}.A,.C{background:#9cdbd3}h2{margin:0}progress{width:100%;accent-color:#098270}</style>
+<b>OSTEP　41 / FFS</b>
+<section id=frag><h2>01　碎片如何产生？</h2><div id=layout></div><output id=msg></output><button id=prev onclick="step(-1)">上一步</button><button id=next onclick="step(1)">下一步</button></section>
+<section id=large><h2>02　大文件放在哪里？</h2>每行代表一组，F 占八块，点表示空位。<label><input type=checkbox id=split>分成两个连续段</label><div id=groups></div><output id=space></output></section>
+<section id=calc><h2>03　定位开销如何摊销？</h2><label>定位时间<input type=range min=1 max=20 value=10 id=delay><b id=tv></b></label><label>峰值速率<input type=range min=10 max=200 value=40 id=rate><b id=rv></b></label><label>目标利用率<input type=range min=10 max=99 value=90 id=goal><b id=uv></b></label><progress id=share max=100></progress><output id=answer></output><button onclick="delay.value=10;rate.value=40;goal.value=90;draw()">恢复示例</button></section>
+<script>
+let index=0
+function row(s){return '<div>'+[...s].map(c=>'<span class="'+c+'">'+c+'</span>').join('')+'</div>'}
+function step(v){index=Math.max(0,Math.min(2,index+v));prev.disabled=!index;next.disabled=index===2;layout.innerHTML=row(['AABBCCDD','AA··CC··','AAEECCEE'][index]);msg.textContent=['四个文件各占两块','删除 B、D，留下两处空闲区','E 占四块，连续读取时要跨过 C'][index]}
+function draw(){
+groups.innerHTML=(split.checked?['FFFF····','FFFF····']:['FFFFFFFF','········']).map(row).join('')
+space.textContent=split.checked?'首组还可放四块相关数据，读 F 要跨组。':'首组已满，新文件只能放到其他组。'
+let t=+delay.value,r=+rate.value,u=+goal.value,x=t*u/(100-u),c=r*x/1000
+tv.textContent=t+' ms';rv.textContent=r+' MiB/s';uv.textContent=u+'%';share.value=u
+answer.textContent='连续传输至少约 '+(c<1?+(c*1024).toFixed(3)+' KiB':+c.toFixed(4)+' MiB')+'。传输耗时 '+(+x.toFixed(3))+' ms，定位占 '+(100-u)+'%，传输占 '+u+'%。'
+}
+document.oninput=draw;step(0);draw()
+</script></html>
