@@ -1,0 +1,14 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>文件与目录实验</title><style>body{max-width:680px;margin:5vh auto;padding:14px;background:#edf3f7;color:#17364b;font:16px/1.7 system-ui}section{background:white;border-radius:18px;padding:5%;margin:18px 0}button{font:inherit;border:none;color:white;background:#09675e;border-radius:7px;padding:7px;margin:4px}button:disabled{opacity:.4}output{display:block;background:#e6f5f1;padding:12px;margin:10px 0}span,mark{display:inline-block;padding:6px;margin:2px;background:#edf3f7;text-align:center;border-radius:6px}mark{background:#ffd279}label{margin:6px}input{accent-color:#09675e}h2{margin:0}</style>
+<b>OSTEP　39　/　文件与目录</b>
+<section id=offset><h2>01　下一次从哪里读？</h2><div id=bytes></div><output id=pos></output><button onclick="readTwo()">read 2 字节</button><button onclick="i=5;show('SEEK_SET')">lseek 到 5</button><button onclick="i=0;show('初始位置')">重置</button></section>
+<section id=links><h2>02　什么时候能回收文件？</h2>初始有两个硬链接和一个打开的 fd，假设没有其他引用。<output id=info></output><button id=un onclick="n--;state()">unlink 一个名字</button><button id=cl onclick="f=0;state()">close 最后一个 fd</button><button onclick="n=2;f=1;state()">重置</button></section>
+<section id=mode><h2>03　权限计算器</h2><div id=choices></div><output id=result></output></section>
+<script>
+let data='ABCDEFGHIJ',i=0,n=2,f=1
+function show(msg){bytes.innerHTML=[...data,'EOF'].map((v,j)=>{let tag=i===j?'mark':'span';return '<'+tag+'>'+j+'<br>'+v+'</'+tag+'>'}).join('');pos.textContent=msg+'　offset = '+i}
+function readTwo(){let s=data.slice(i,i+2);i+=s.length;show('读取 '+s.length+' 字节 '+s)}
+function state(){un.disabled=!n;cl.disabled=!f;info.textContent='链接 '+n+'　打开引用 '+f+'　'+(n?'仍有名字可用':f?'原 fd 仍可读取':'可以回收')}
+choices.innerHTML=['所有者','所属组','其他人'].map((name,j)=>'<div>'+name+[4,2,1].map((v,k)=>'<label><input type=checkbox '+(([7,5,4][j]&v)?'checked':'')+' onchange="calc()">'+'rwx'[k]+'</label>').join('')+'</div>').join('')
+function calc(){let a=[...choices.querySelectorAll('input')],s=a.map((v,j)=>v.checked?'rwx'[j%3]:'-').join(''),o=a.reduce((x,v)=>2*x+Number(v.checked),0).toString(8).padStart(3,'0');result.textContent='-'+s+'　chmod '+o+' test'}
+show('初始位置');state();calc()
+</script></html>
