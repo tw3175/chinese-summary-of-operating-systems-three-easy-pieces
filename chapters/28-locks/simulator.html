@@ -1,0 +1,15 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>锁的三种原子操作</title><style>body{max-width:660px;margin:5vh auto;padding:16px;background:#edf2f6;color:#18384c;font:16px/1.7 system-ui}section{background:white;padding:22px;margin:16px 0;border-radius:16px}button,input{font:inherit;padding:6px 11px;border-radius:8px;margin:4px;border:1px solid #abc}button{background:#116659;color:white;cursor:pointer}input{width:76px}output{display:block;background:#eef6f4;padding:12px;margin:10px 0}h2{margin:0}small{color:#35716b}</style>
+<small>OSTEP　/　28　LOCKS</small><h1>谁拿到了锁？</h1>
+<section id=tas><h2>01　Test-and-Set</h2>先让 A 尝试，再让 B 尝试。释放之后 B 需要重试。<output id=o>flag = 0　空闲</output><button onclick="take('A')">A 尝试</button><button onclick="take('B')">B 尝试</button><button onclick="release()">持有者释放</button></section>
+<section id=cas><h2>02　Compare-and-Swap</h2><label>预期值<input type=number value=10 id=e></label><label>新值<input type=number value=20 id=n></label><output id=c>x = 10</output><button onclick="swap()">执行 CAS</button><button onclick="resetCAS()">重置</button></section>
+<section id=ticket><h2>03　Ticket Lock</h2>每次取号代表一个新线程。只有票号等于 turn 的线程可以进入。<output id=q></output><button onclick="next++;show()">取号</button><button onclick="if(turn<next)turn++;show()">持有者释放</button><button onclick="turn=next=0;show()">重置</button></section>
+<script>
+let owner='',x=10,turn=0,next=0
+function take(t){if(owner===t){o.textContent=t+' 已持锁，此锁不可重入';return}
+let old=owner?1:0;owner=owner||t;o.textContent='旧值 '+old+' → flag = 1　'+owner+' 持锁'+(old?'，'+t+' 自旋等待':'')}
+function release(){owner='';o.textContent='flag = 0　空闲'}
+function swap(){let a=e.valueAsNumber,b=n.valueAsNumber;if(![a,b].every(Number.isSafeInteger)){c.textContent='请输入安全范围内的整数';return}
+let old=x;if(old===a)x=b;c.textContent='旧值 '+old+(old===a?' 匹配，写入成功':' 不匹配，保持原值')+'　x = '+x}
+function resetCAS(){x=10;e.value=10;n.value=20;c.textContent='x = 10'}
+function show(){q.textContent='ticket = '+next+'　turn = '+turn+'　'+(next===turn?'空闲':'持锁 #'+turn+'　等待 '+(next-turn-1)+' 人'+(next>turn+1?'（#'+(turn+1)+' 至 #'+(next-1)+'）':''))}show()
+</script></html>

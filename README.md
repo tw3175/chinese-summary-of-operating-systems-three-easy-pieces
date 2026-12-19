@@ -22,6 +22,7 @@
 | 第 23 章 | [Complete Virtual Memory Systems（完整的虚拟内存系统）](chapters/23-complete-vm/summary.md) | VAX/VMS、Linux、[COW 对照实验](chapters/23-complete-vm/lab.md)、[交互演示](chapters/23-complete-vm/simulator.html) |
 | 第 26 章 | [Concurrency: An Introduction（并发导论）](chapters/26-concurrency/summary.md) | [官方 t0、t1 实验](chapters/26-concurrency/threads-intro.md)、[线程答疑与实测](chapters/26-concurrency/lab.md)、[竞态模拟器](chapters/26-concurrency/simulator.html)、Mutex、原子操作 |
 | 第 27 章 | [Interlude: Thread API（线程 API）](chapters/27-thread-api/summary.md) | [官方源码实验](chapters/27-thread-api/threads-api.md)、[互斥锁答疑](chapters/27-thread-api/locks.md)、[交互实验](chapters/27-thread-api/simulator.html) |
+| 第 28 章 | [Locks（锁）](chapters/28-locks/summary.md) | [内核编程复习](chapters/28-locks/kernel.md)、[WSL 对照实验](chapters/28-locks/lab.md)、[交互模拟](chapters/28-locks/simulator.html) |
 
 ### 第 5 章实验
 
