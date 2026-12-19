@@ -1,0 +1,11 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>并发数据结构实验</title><style>body{margin:4vh auto;padding:15px;max-width:660px;font:16px/1.7 system-ui;color:#20344c;background:#edf3f5}section{padding:6%;border-radius:20px;background:white;margin:18px 0}button{background:#10695f;color:white;border:0;border-radius:9px;font:inherit;padding:7px 14px;margin:4px;cursor:pointer}button:disabled{opacity:.4}output{display:block;margin:16px 0}mark,span{display:inline-block;border-radius:12px;padding:12px;margin:5px;background:#e5edf3}mark{background:#ffdb85}h2{margin-top:0}</style>
+<b>OSTEP　/　29</b><section id=counter><h2>局部累加，批量汇总</h2><label>阈值 S <input type=range min=1 max=10 value=5 id=s oninput="resetCount()"> <b id=v></b></label><p>点击分片增加 1。修改阈值会重新开始。</p><div id=chips></div><output id=stats></output><button onclick="resetCount()">清零</button></section>
+<section id=list><h2>交替加锁</h2>黄色表示当前线程持有该节点的锁。<div id=nodes></div><output id=msg></output><button id=prev onclick="step(-1)">上一步</button><button id=next onclick="step(1)">下一步</button></section>
+<script>
+let local,total,idx=0
+function resetCount(){local=[0,0,0,0];total=0;draw()}
+function add(i){if(++local[i]>=+s.value){total+=local[i];local[i]=0}draw()}
+function draw(){v.textContent=s.value;chips.innerHTML=local.map((n,i)=>'<button onclick="add('+i+')">CPU '+i+' · '+n+' ＋</button>').join('');let diff=local.reduce((a,b)=>a+b);stats.textContent='全局 '+total+'　真实 '+(total+diff)+'　误差 '+diff+' / 上限 '+4*(s.value-1)}
+function step(delta){idx=Math.min(6,Math.max(0,idx+delta));let held=['','A','AB','B','BC','C',''][idx];nodes.innerHTML=[...'ABC'].map(x=>held.includes(x)?'<mark>'+x+'</mark>':'<span>'+x+'</span>').join(' → ');msg.textContent=(idx+1)+' / 7　'+['准备遍历','锁住 A，读取 A.next','保持 A，锁住 B','释放 A，读取 B.next','保持 B，锁住 C','释放 B，检查 C','释放 C，遍历结束'][idx];prev.disabled=!idx;next.disabled=idx===6}
+resetCount();step(0)
+</script></html>
