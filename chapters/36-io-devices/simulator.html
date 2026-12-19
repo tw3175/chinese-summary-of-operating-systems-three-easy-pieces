@@ -1,0 +1,20 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>I/O 写请求时间线</title>
+<style>body{max-width:740px;margin:6vh auto;background:#eff4f7;color:#153651;font:16px/1.7 system-ui;padding:14px}main{background:white;border-radius:20px;padding:5%}select,input{font:inherit;accent-color:#086c68}select{padding:6px;margin:5px}label{display:block}section{display:flex;gap:2px;margin:6px 0 18px}span{flex:1;text-align:center;border-radius:4px;padding:10px 0;color:white;font-size:13px;background:#235277}.busy{background:#a64521}.free{background:#08746b}.idle{background:#e1e8ee;color:#47586b}small{color:#50667d}output{display:block;font-weight:bold}</style>
+<main><small>OSTEP　36 / I/O DEVICES</small><h2>写入四块数据时，CPU 在做什么？</h2>
+<label>搬运数据 <select id=move><option>PIO</option><option>DMA</option></select></label>
+<label>确认完成 <select id=notifyMode><option>Polling</option><option>Interrupt</option></select></label>
+<label>设备内部处理时间 <input type=range min=1 max=8 value=4 id=delay> <b id=units></b></label>
+<p>CPU</p><section id=cpu></section>设备与传输引擎<section id=device></section>
+<output id=result></output><p id=note></p>
+<small>示意模型，每格一个时间单位。进程 1 发起写入，进程 2 始终就绪。PIO 和 DMA 均搬运四格，DMA 另需一格配置。中断处理占一格，轮询在最后一格检测完成。省略其他共同开销。实际设备耗时各异。</small></main>
+<script>
+function draw(){
+let dma=move.value==='DMA',irq=notifyMode.value==='Interrupt',delayN=+delay.value,wait=delayN+(dma?4:0)
+units.textContent=delayN
+let cells=(n,t,k='')=>('<span class="'+k+'">'+t+'</span>').repeat(n)
+cpu.innerHTML=(dma?cells(1,'配置'):cells(4,'搬运'))+cells(wait,irq?'P2':'轮询',irq?'free':'busy')+(irq?cells(1,'中断'):'')
+device.innerHTML=(dma?cells(1,'准备','idle'):'')+cells(4,dma?'DMA':'接收')+cells(delayN,'处理','busy')+(irq?cells(1,'完成','idle'):'')
+result.textContent='进程 2 获得 '+(irq?wait:0)+' 格 CPU 时间，共 '+(4+delayN+Number(dma)+Number(irq))+' 格。'
+note.textContent=(dma?'DMA 引擎搬运数据。':'进程 1 的驱动代码逐块写入设备。')+(irq?'进程 1 阻塞，CPU 可运行进程 2。中断处理后，进程 1 进入就绪态。':'CPU 持续检查完成状态，即使 DMA 在工作也可能忙等。')
+}document.oninput=draw;draw()
+</script></html>

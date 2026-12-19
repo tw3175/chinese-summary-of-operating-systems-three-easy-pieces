@@ -25,6 +25,7 @@
 | 第 28 章 | [Locks（锁）](chapters/28-locks/summary.md) | [内核编程复习](chapters/28-locks/kernel.md)、[WSL 对照实验](chapters/28-locks/lab.md)、[交互模拟](chapters/28-locks/simulator.html) |
 | 第 29 章 | [基于锁的并发数据结构](chapters/29-lock-based-data-structures/summary.md) | [互斥锁初始化](chapters/29-lock-based-data-structures/mutex-init.md)、[计数器与链表实验](chapters/29-lock-based-data-structures/simulator.html) |
 | 第 30 章 | [Condition Variables（条件变量）](chapters/30-condition-variables/summary.md) | [done 与 cond 答疑](chapters/30-condition-variables/done.md)、[交互实验](chapters/30-condition-variables/simulator.html)、[生产者与消费者](chapters/30-condition-variables/buffer.c) |
+| 第 36 章 | [I/O Devices（I/O 设备）](chapters/36-io-devices/summary.md) | [Polling、Interrupt、PIO 与 DMA 交互实验](chapters/36-io-devices/simulator.html)、MMIO、设备驱动 |
 
 ### 第 5 章实验
 
