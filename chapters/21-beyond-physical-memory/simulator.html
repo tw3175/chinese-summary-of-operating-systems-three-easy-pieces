@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>缺页与回收</title>
+<style>body{max-width:720px;margin:5vh auto;padding:0 5%;font:17px/1.8 system-ui;color:#173550}button{font:inherit;color:white;background:#125e71;border:0;border-radius:6px;padding:5px 14px;margin:5px}button:disabled{opacity:.45}output{display:block;background:#eef6fa;padding:14px;margin:12px 0}div{display:flex;gap:6px}span{background:#afe2d6;text-align:center;flex:1;padding:14px 0}input{width:100%;accent-color:teal}</style>
+<h1>缺页与回收</h1><h2>01　四个页框都已占用</h2>进程访问 E。假定 E 在交换区，B 是需要写回的脏匿名页。<div></div><output></output>
+<button onclick="step(0)">重置</button><button onclick="step(k-1)">上一步</button><button onclick="step(k+1)">下一步</button>
+<h2>02　后台回收何时停止？</h2>低水位 20 页，高水位 40 页。先拖到 19，再拖回 25，观察回收状态。
+<label>空闲页数<input type=range min=0 max=100 value=25></label><output></output><button id="recover">回收至高水位</button><button onclick="slide(40);slide(25)">重置</button>
+<script>
+let k=0,active=false
+const [x,y]=document.querySelectorAll('output'),bar=document.querySelector('input'),btn=document.querySelector('#recover')
+function step(n){
+ k=Math.max(0,Math.min(4,n))
+ document.querySelector('div').innerHTML=['A',['B','B','空闲','E','E'][k],'C','D'].map((v,i)=>'<span>页框 '+i+'<br>'+v+'</span>').join('')
+ x.textContent=['初始：E 的 Present = 0。','触发缺页，内核选择 B，等待 I/O 时可运行其他任务。','B 已写回，旧映射失效，页框 1 可用。','E 已读入页框 1，更新 PFN = 1、Present = 1。','重试原指令，成功访问 E。'][k]
+}
+function slide(n){
+ bar.value=n
+ if(n<20)active=true
+ if(n>=40)active=false
+ btn.disabled=!active
+ y.textContent='空闲 '+n+' 页 · '+(active?'回收中，距目标还差 '+(40-n)+' 页':'后台回收未运行')
+}
+bar.oninput=()=>slide(+bar.value)
+btn.onclick=()=>slide(40)
+step(0);slide(25)
+</script></html>
