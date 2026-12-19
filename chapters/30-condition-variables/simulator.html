@@ -1,0 +1,11 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>条件变量实验</title><style>body{background:#edf3f7;color:#153553;max-width:700px;margin:5vh auto;font:16px/1.7 system-ui;padding:14px}section{background:white;border-radius:18px;padding:5%;margin:18px 0}button{background:#096962;color:white;border:none;font:inherit;padding:7px 15px;margin:4px;border-radius:9px}button:disabled{opacity:.4}output{display:block;margin:14px 0}span{display:inline-block;text-align:center;margin:3px;width:48px;background:#e7eef3;border-radius:9px}small{color:#52718a}h2{margin:0}</style>
+<b>OSTEP　30 / 条件变量</b><section id=race><h2>收到通知就能取数据吗？</h2><output id=stage></output><button id=prev onclick="step(-1)">上一步</button><button id=next onclick="step(1)">下一步</button></section>
+<section id=ring><h2>循环缓冲区</h2><p>上方为槽位编号，下方为数据。fill 指向下次写入的位置，use 指向下次读取的位置。</p><div id=cells></div><output id=statusLine></output><button onclick="act(true)">put()</button><button onclick="act(false)">get()</button><button onclick="resetRing()">重置</button></section>
+<script>
+let i=0,slots,fill,use,count,num
+function step(n){i=Math.min(4,Math.max(0,i+n));prev.disabled=i===0;next.disabled=i===4;stage.textContent=(i+1)+'/5　count = '+[0,1,1,0,0][i]+'　'+['C1 检查到空，等待 not_empty 并释放锁。','P 持锁放入一项。','P 通知 C1 后解锁。C1 尚未拿到锁。','C2 抢先获得锁，取走唯一的数据并解锁。','C1 重新持锁。if 会直接从空队列读取，while 会检查 count 并再次等待。'][i]}
+function draw(msg){cells.innerHTML=slots.map((v,j)=>'<span><small>#'+j+'</small><br>'+(v??'—')+'</span>').join('');statusLine.textContent='fill = '+fill+'　use = '+use+'　count = '+count+'　'+msg}
+function resetRing(){slots=Array(10).fill(null);fill=use=count=num=0;draw('空')}
+function act(put){if(put){if(count===10)return draw('已满，生产者需等待 not_full');slots[fill]=num++;fill=(fill+1)%10;count++;draw('写入 '+(num-1)+'，通知 not_empty')}else{if(!count)return draw('为空，消费者需等待 not_empty');let v=slots[use];slots[use]=null;use=(use+1)%10;count--;draw('取出 '+v+'，通知 not_full')}}
+resetRing();step(0)
+</script></html>

@@ -24,6 +24,7 @@
 | 第 27 章 | [Interlude: Thread API（线程 API）](chapters/27-thread-api/summary.md) | [官方源码实验](chapters/27-thread-api/threads-api.md)、[互斥锁答疑](chapters/27-thread-api/locks.md)、[交互实验](chapters/27-thread-api/simulator.html) |
 | 第 28 章 | [Locks（锁）](chapters/28-locks/summary.md) | [内核编程复习](chapters/28-locks/kernel.md)、[WSL 对照实验](chapters/28-locks/lab.md)、[交互模拟](chapters/28-locks/simulator.html) |
 | 第 29 章 | [基于锁的并发数据结构](chapters/29-lock-based-data-structures/summary.md) | [互斥锁初始化](chapters/29-lock-based-data-structures/mutex-init.md)、[计数器与链表实验](chapters/29-lock-based-data-structures/simulator.html) |
+| 第 30 章 | [Condition Variables（条件变量）](chapters/30-condition-variables/summary.md) | [done 与 cond 答疑](chapters/30-condition-variables/done.md)、[交互实验](chapters/30-condition-variables/simulator.html)、[生产者与消费者](chapters/30-condition-variables/buffer.c) |
 
 ### 第 5 章实验
 
