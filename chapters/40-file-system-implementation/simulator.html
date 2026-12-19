@@ -1,0 +1,20 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>VSFS 实验</title>
+<style>body{max-width:660px;margin:5vh auto;padding:14px;background:#eef3f7;color:#18334c;font:16px/1.7 system-ui}section{background:white;border-radius:18px;padding:5%;margin:18px 0}button,select,input{font:inherit;padding:6px;margin:5px;border-radius:7px;border:1px solid #abc;accent-color:#08695d}button{background:#09695e;color:white}button:disabled{opacity:.4}label,output{display:block}output{background:#e4f5f1;padding:12px;margin:10px 0}span,mark{display:inline-block;margin:3px;background:#e6edf4;border-radius:7px;padding:7px}mark{background:#ffda83}h2{margin:0}</style>
+<b>OSTEP　40 / VSFS</b>
+<section id=inode><h2>01　定位 inode</h2>每块 4096 B，每个 inode 256 B，从 0 编号。<label>inode <input id=ino type=range min=0 max=79 value=32><b id=iv></b></label><div id=blocks></div><output id=loc></output></section>
+<section id=capacity><h2>02　寻址容量上限</h2>
+<label>块大小<select id=bs><option>1<option selected>4<option>8</select>KiB</label><label>指针<select id=ps><option>4<option>8</select>字节</label><label>最高层级<select id=level><option>仅直接<option>一级<option selected>二级<option>三级</select></label><output id=total></output>固定 12 个直接指针，逐级累加。只计算数据块，不受上方示例磁盘大小限制。</section>
+<section id=path><h2>03　读取 /foo/bar</h2>假设冷缓存，每个目录只需读一个数据块。<div id=trail></div><output id=phase></output><button id=back onclick="step(-1)">上一步</button><button id=forward onclick="step(1)">下一步</button></section>
+<script>
+let idx=0
+function chip(v,on){let tag=on?'mark':'span';return '<'+tag+'>'+v+'</'+tag+'>'}
+function draw(){
+let n=+ino.value,b=3+Math.floor(n/16),off=n%16*256
+iv.textContent=n;blocks.innerHTML=[3,4,5,6,7].map(v=>chip('块 '+v,v===b)).join('')
+loc.textContent='块 '+b+'，块内偏移 '+off+' B，距文件系统起点 '+(4096*b+off)+' B'
+let B=bs.value*1024,K=B/ps.value,parts=[12,K,K*K,K**3].slice(0,level.selectedIndex+1),sum=parts.reduce((a,b)=>a+b)
+total.textContent='每个索引块 '+K+' 个指针。数据块数 '+parts.join(' + ')+' = '+sum+'。最大文件 '+(sum*B).toLocaleString('en-US')+' B（'+sum*B/1048576+' MiB）'
+}
+function step(n){idx=Math.max(0,Math.min(5,idx+n));back.disabled=idx===0;forward.disabled=idx===5;trail.innerHTML=['根 inode','根目录数据','foo inode','foo 目录数据','bar inode','bar 数据'].map((v,j)=>chip(v,j===idx)).join(' → ');phase.textContent=(idx+1)+'/6　'+(idx<5?'open':'read')+'　'+['从根 inode 获取目录数据块的位置','查找 foo 对应的 inode 号','找到 foo 的目录数据块','查找 bar 对应的 inode 号','取得 bar 的首个直接指针，完成打开','读取文件前 4096 字节'][idx]}
+document.oninput=draw;draw();step(0)
+</script></html>
