@@ -1,6 +1,6 @@
 # OSTEP 第 26 章：Concurrency: An Introduction（并发导论）
 
-[教材原文](https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf) · [线程编程答疑与实测](lab.md) · [丢失更新模拟器](simulator.html)（下载 HTML 后打开）
+[教材原文](https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf) · [官方 t0.c、t1.c 源码与实测](threads-intro.md) · [线程编程答疑与实测](lab.md) · [丢失更新模拟器](simulator.html)（下载 HTML 后打开）
 
 前面学习的 CPU Scheduling、Virtual Memory 都属于 **Virtualization（虚拟化）**。从这一章开始，正式进入 OSTEP 的第二大核心主题：**Concurrency（并发）**。
 
