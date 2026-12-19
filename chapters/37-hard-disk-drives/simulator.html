@@ -1,0 +1,26 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>机械硬盘实验</title>
+<style>body{max-width:680px;margin:5vh auto;padding:15px;background:#eef3f7;color:#15314a;font:16px/1.7 system-ui}section{background:white;margin:18px 0;padding:5%;border-radius:20px}h2{margin:0}button,select,input{font:inherit;padding:6px;border:1px solid #abc;border-radius:7px;margin:5px;accent-color:#097665}button{background:#08685f;color:white;padding:7px 14px}label,output{display:block}output{padding:12px;background:#e6f6f3;margin:10px 0}svg{display:block;width:100%;max-height:390px}small{color:#51697c}</style>
+<b>OSTEP　37　/　机械硬盘</b>
+<section id=disk><h2>01　一次读取</h2><svg viewBox="0 0 340 200" style="max-height:235px"><g stroke="#95adbb" fill="#eef3f7"><circle cx="135" cy="100" r="94"/><circle cx="135" cy="100" r="72" fill="none"/><circle cx="135" cy="100" r="48" fill="none"/><circle cx="135" cy="100" r="18" fill="white"/></g><path id=sector d="M182 88 A48 48 0 0 1 182 112" stroke="#ed9326" stroke-width="14" fill="none"/><path id=arm stroke="#234967" stroke-width="8"/><circle id=head cy="100" r="5" fill="#079d89"/></svg><small>橙色为目标扇区，绿色为磁头。分步示意，实际盘片持续旋转。</small><output id=phase></output><button onclick="showStep(-1)">上一步</button><button onclick="showStep(1)">下一步</button></section>
+<section id=calc><h2>02　服务时间与吞吐量</h2>
+<label>RPM <select id=rpm><option>5400<option selected>7200<option>10000<option>15000</select></label>
+<label>寻道 <input type=range id=seek min=1 max=20 value=8><b id=ms></b></label>
+<label>速率 <input type=range id=rate min=50 max=250 value=100><b id=speed></b></label>
+<label>请求 <select id=size><option value="0.00390625">4 KiB<option value="0.0625">64 KiB<option value="1">1 MiB<option value="100">100 MiB</select></label>
+<output id=answer></output><small>每次请求计一次平均寻道、半圈旋转和连续传输，忽略排队与缓存。</small></section>
+<section id=schedule><h2>03　磁头移动路径</h2><p>队列为 82、170、43、140、24、16、190。起点 50，扫描先向右，边界和回程均计入。</p>
+<select id=algo><option>FCFS<option>SSTF<option>SCAN<option>C-SCAN</select><output id=dist></output><svg id=graph viewBox="0 0 390 345"></svg><small>横轴是磁道编号，沿纵轴向下读。橙点标记边界。</small></section>
+<script>
+let step=0
+function showStep(n){step=(step+3+n)%3;let x=step===0?207:183;head.setAttribute('cx',x);arm.setAttribute('d','M305 100H'+x);sector.setAttribute('transform','rotate('+(step===2?0:-100)+' 135 100)');phase.textContent=['1　寻道：从外侧磁道开始，目标在内侧。','2　旋转等待：磁头到达目标磁道，等待橙色扇区。','3　传输：目标扇区经过磁头，读出数据。'][step]}
+function draw(){
+let s=+seek.value,r=+rate.value,b=+size.value,w=30000/rpm.value,t=1000*b/r,total=s+w+t
+ms.textContent=s+' ms';speed.textContent=r+' MiB/s'
+answer.textContent='寻道 '+s+' + 旋转 '+w.toFixed(3)+' + 传输 '+t.toFixed(3)+' = '+total.toFixed(3)+' ms　吞吐量 '+(1000*b/total).toFixed(3)+' MiB/s'
+let path=[[50,82,170,43,140,24,16,190],[50,43,24,16,82,140,170,190],[50,82,140,170,190,199,43,24,16],[50,82,140,170,190,199,0,16,24,43]][algo.selectedIndex]
+dist.textContent=path.join(' → ')+'　共 '+path.slice(1).reduce((sum,v,j)=>sum+Math.abs(v-path[j]),0)+' 条磁道'
+let pts=path.map((v,j)=>[25+v*1.65,28+j*33])
+graph.innerHTML='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#078877" stroke-width="2"/>'+pts.map(([x,y],j)=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+([0,199].includes(path[j])?'#de7405':'#163a55')+'"/><text x="'+(x+9)+'" y="'+(y-5)+'" font-size="12">'+path[j]+'</text>').join('')
+}
+document.oninput=draw;draw();showStep(0)
+</script></html>
