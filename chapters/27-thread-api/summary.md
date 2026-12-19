@@ -1,6 +1,6 @@
 # OSTEP 第 27 章：Thread API（线程 API）
 
-[教材原文](https://pages.cs.wisc.edu/~remzi/OSTEP/threads-api.pdf) · [第 26 章](../26-concurrency/summary.md) · [互斥锁答疑与实验](locks.md)
+[教材原文](https://pages.cs.wisc.edu/~remzi/OSTEP/threads-api.pdf) · [第 26 章](../26-concurrency/summary.md) · [官方源码实验](threads-api.md) · [互斥锁答疑与实验](locks.md)
 
 这一章主要介绍 POSIX Threads（简称 Pthreads），即如何在 C 语言中创建、管理和同步线程。
 
