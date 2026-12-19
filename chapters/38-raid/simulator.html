@@ -1,0 +1,26 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>RAID 实验</title><style>body{max-width:720px;margin:5vh auto;background:#edf3f7;color:#153450;font:16px/1.7 system-ui;padding:12px}section{background:white;border-radius:18px;padding:5%;margin:18px 0;overflow:auto}button,select,input{font:inherit;padding:6px;border-radius:7px;border:1px solid #abc;margin:4px;accent-color:#086e60}button{background:#116958;color:white;cursor:pointer}button.bad{background:#a13423}output{display:block;padding:12px;background:#e4f5f0;margin-top:12px}label{display:block}td,th{padding:6px;border-bottom:1px solid #cddce5;text-align:right}table{width:100%;white-space:nowrap}h2{margin:0}</style>
+<b>OSTEP　38　/　RAID</b>
+<section id=mapping><h2>01　条带映射</h2>块号 A<input id=addr type=number min=0 max=999999 value=13>盘数<select id=disks><option>2<option>3<option selected>4<option>6<option>8</select>块数 C<select id=chunk><option>1<option selected>2<option>4</select><output id=mapped></output></section>
+<section id=mirror><h2>02　成对镜像</h2>点击切换故障。每行是一对副本。<div id=pairs></div><output id=health></output><button onclick="failed.fill(false);draw()">重置</button></section>
+<section id=xor><h2>03　异或恢复</h2>点击改变原始数据，再选择丢失位置。<div id=bits></div>故障盘<select id=lost><option>D0<option selected>D1<option>D2<option>D3<option>P</select><output id=recovery></output></section>
+<section id=calc><h2>04　阵列吞吐量</h2>盘数 N<select id=num><option>4<option selected>6<option>8<option>10<option>12</select>
+<label>容量 B<input id=cap type=range min=1 max=16 value=4><b id=bval></b></label>
+<label>顺序 S<input id=seq type=range min=50 max=300 step=10 value=150><b id=sval></b></label>
+<label>随机 R<input id=rnd type=range min=.5 max=10 step=.5 value=2><b id=rval></b></label>
+<small>教材理想模型，容量用 TB，吞吐量用 MB/s，随机写按小块读改写计算。</small><table><thead><tr><th>RAID<th>容量<th>顺读<th>顺写<th>随机读<th>随机写</thead><tbody id=rows></tbody></table></section>
+<script>
+let failed=[false,false,false,false],data=[1,0,1,1]
+function draw(){
+let a=+addr.value,n=+disks.value,c=+chunk.value,q=Math.floor(a/c)
+mapped.textContent=addr.value!==''&&Number.isInteger(a)&&a>=0&&a<=999999?'chunk '+q+' → 磁盘 '+q%n+'，盘内偏移 '+(Math.floor(q/n)*c+a%c)+' 块':'输入 0 至 999999 的整数'
+pairs.innerHTML=failed.map((f,i)=>(i===2?'<br>':'')+'<button class="'+(f?'bad':'')+'" onclick="failed['+i+']=!failed['+i+'];draw()">盘 '+i+(f?' 故障':' 正常')+'</button>').join('')
+health.textContent=failed[0]&&failed[1]||failed[2]&&failed[3]?'同一对副本全部丢失，数据不完整':failed.some(Boolean)?'仍可读取，冗余降低':'所有副本完好'
+let parity=data.reduce((x,y)=>x^y),k=lost.selectedIndex,rest=[...data,parity].filter((_,i)=>i!==k)
+bits.innerHTML=data.map((v,i)=>'<button onclick="data['+i+']^=1;draw()">D'+i+' = '+v+'</button>').join('')+' P = '+parity
+recovery.textContent='恢复 '+lost.value+' = '+rest.join(' ⊕ ')+' = '+rest.reduce((x,y)=>x^y)
+let N=+num.value,B=N*cap.value,S=N*seq.value,R=N*rnd.value,b=B-Number(cap.value),s=S-Number(seq.value)
+bval.textContent=cap.value+' TB';sval.textContent=seq.value+' MB/s';rval.textContent=rnd.value+' MB/s'
+rows.innerHTML=[[0,B,S,S,R,R],[1,B/2,S/2,S/2,R,R/2],[4,b,s,s,R-rnd.value,rnd.value/2],[5,b,s,s,R,R/4]].map(row=>'<tr><td>'+row.join('</td><td>')+'</td></tr>').join('')
+}
+document.oninput=draw;draw()
+</script></html>

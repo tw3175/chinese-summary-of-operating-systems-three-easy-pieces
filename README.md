@@ -27,6 +27,7 @@
 | 第 30 章 | [Condition Variables（条件变量）](chapters/30-condition-variables/summary.md) | [done 与 cond 答疑](chapters/30-condition-variables/done.md)、[交互实验](chapters/30-condition-variables/simulator.html)、[生产者与消费者](chapters/30-condition-variables/buffer.c) |
 | 第 36 章 | [I/O Devices（I/O 设备）](chapters/36-io-devices/summary.md) | [Polling、Interrupt、PIO 与 DMA 交互实验](chapters/36-io-devices/simulator.html)、MMIO、设备驱动 |
 | 第 37 章 | [Hard Disk Drives（机械硬盘）](chapters/37-hard-disk-drives/summary.md) | [寻道演示、性能计算器与调度路径](chapters/37-hard-disk-drives/simulator.html) |
+| 第 38 章 | [RAID（独立磁盘冗余阵列）](chapters/38-raid/summary.md) | [地址映射、镜像故障、异或恢复与性能计算器](chapters/38-raid/simulator.html) |
 
 ### 第 5 章实验
 
