@@ -19,6 +19,7 @@
 | 第 20 章 | [Paging: Smaller Tables（更小的页表）](chapters/20-smaller-tables/summary.md) | 多级页表、[地址拆分与按需分配](chapters/20-smaller-tables/simulator.html)、[实验记录](chapters/20-smaller-tables/lab.md) |
 | 第 21 章 | [Beyond Physical Memory: Mechanisms（超越物理内存）](chapters/21-beyond-physical-memory/summary.md) | 缺页处理、交换空间、[页面回收实验](chapters/21-beyond-physical-memory/simulator.html)、vmstat 实测 |
 | 第 22 章 | [Beyond Physical Memory: Policies（页面置换策略）](chapters/22-page-replacement/summary.md) | FIFO、LRU、OPT、[Clock 与 AMAT 实验](chapters/22-page-replacement/simulator.html)、[WSL 实测](chapters/22-page-replacement/lab.md) |
+| 第 23 章 | [Complete Virtual Memory Systems（完整的虚拟内存系统）](chapters/23-complete-vm/summary.md) | VAX/VMS、Linux、[COW 对照实验](chapters/23-complete-vm/lab.md)、[交互演示](chapters/23-complete-vm/simulator.html) |
 
 ### 第 5 章实验
 

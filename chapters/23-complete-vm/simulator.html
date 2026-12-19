@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>写时复制实验</title><style>body{max-width:700px;margin:5vh auto;padding:0 5%;font:17px/1.8 system-ui;color:#163550}button,select{font:inherit;padding:6px}button{background:#135975;color:white;border:none;border-radius:6px}output{display:block;background:#e5f5f3;white-space:pre-wrap;padding:18px;margin:14px 0}input{width:100%;accent-color:teal}</style>
+<h1>fork 之后的内存</h1><label>场景 <select><option>私有页 · 子进程写入</option><option>共享映射 · 子进程写入</option><option>子进程立即 execvp 成功</option></select></label>
+<output></output><button onclick="step(0)">重置</button> <button onclick="step(n-1)">上一步</button> <button onclick="step(n+1)">下一步</button><p>PFN 为示意值，假设页面已经驻留。</p>
+<h2>TLB 覆盖范围</h2><label>表项数<input type=range min=16 max=512 step=16 value=64></label><output></output>假设三种页大小的可用表项数相同。实际硬件可能不同。
+<script>
+const [a,b]=document.querySelectorAll('output'),mode=document.querySelector('select'),slider=document.querySelector('input')
+let n=0
+function step(k){
+ const j=mode.selectedIndex
+ const steps=['父进程 VPN 1 → PFN 100，x = 10','fork 后，父子 VPN 1 都映射到 PFN 100。'+(j===1?'双方共享写入。':'私有页暂时写保护。'),['子进程尝试写入 20，触发写保护异常。内核检查私有写权限。','子进程写入共享页，PFN 100 中 x = 20。','子进程解除旧映射，加载新程序，PID 不变。'][j],['子进程 VPN 1 → PFN 200，重试后 x = 20。\n父进程 VPN 1 → PFN 100，x = 10。','父进程等待子进程退出后，读到 x = 20。','父进程保留 x = 10。子进程的新映像不再使用原变量。'][j]]
+ n=Math.max(0,Math.min(3,k));a.textContent=(n+1)+'/4　'+steps[n]
+}
+function calc(){let x=+slider.value;b.textContent=x+' 项\n4 KiB 页 → '+4*x+' KiB\n2 MiB 页 → '+2*x+' MiB\n1 GiB 页 → '+x+' GiB'}
+mode.onchange=()=>step(0);slider.oninput=calc;step(0);calc()
+</script></html>
