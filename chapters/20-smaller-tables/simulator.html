@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>页表实验</title>
+<style>body{max-width:740px;margin:4vh auto;padding:0 5%;font:17px/1.8 system-ui;color:#163550}input,select{accent-color:teal;font:inherit;max-width:90%}label{display:block;margin:6px}output{display:block;background:#e6f5f3;padding:16px;margin:12px 0;border-radius:8px}small{color:#465b71}</style>
+<h1>页表实验</h1><h2>01　四个目录项，几页内存？</h2>16 MiB 地址空间，每页 4 KiB。勾选表示该区间至少有一个有效映射。
+<label><input type=checkbox checked> PDE 0　[0, 4) MiB</label><label><input type=checkbox > PDE 1　[4, 8) MiB</label><label><input type=checkbox > PDE 2　[8, 12) MiB</label><label><input type=checkbox checked> PDE 3　[12, 16) MiB</label>
+<output></output><small>目录按一整页分配。试着勾选 PDE 1，模拟在 5 MiB 处建立第一条映射。这里只计算页表结构。</small>
+<h2>02　32 位虚拟地址拆分</h2>每页 4 KiB，表项 4 B，按 10 + 10 + 12 位拆分。
+<label>十六进制 VA <input value="0x00401005" maxlength=10></label><output></output>
+<h2>03　完整线性页表</h2>32 位地址，每项 4 B。
+<label>页大小 <select><option value=12>4 KiB</option><option value=14>16 KiB</option><option value=16>64 KiB</option><option value=21>2 MiB</option></select></label>
+<label>进程数量 <input type=range min=1 max=1000 value=100></label><output></output>
+<script>
+const inputs=[...document.querySelectorAll('input,select')], [a,b,c]=document.querySelectorAll('output')
+function render(){
+ const n=inputs.slice(0,4).filter(x=>x.checked).length
+ a.textContent='1 页目录 + '+n+' 页下级表 = '+(n+1)+' 页（'+4*(n+1)+' KiB） · 线性页表固定 4 页'
+ const raw=inputs[4].value.trim(),v=parseInt(raw,16)
+ b.textContent=/^(0x)?[0-9a-f]{1,8}$/i.test(raw)?'PD Index = '+(v>>>22)+' · PT Index = '+((v>>>12)&1023)+' · Offset = '+(v&4095):'请输入 1–8 位十六进制数字'
+ const bits=32-inputs[5].value,entries=2**bits,mb=entries/262144,count=inputs[6].value
+ c.textContent='VPN '+bits+' 位 · '+entries+' 项 · 每进程 '+mb+' MiB · '+count+' 个进程合计 '+mb*count+' MiB'
+}
+document.oninput=render;render()
+</script></html>
